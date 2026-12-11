@@ -139,8 +139,9 @@ class OSleepyApp:
         root.protocol("WM_DELETE_WINDOW", self._on_close)
         self._img_awake = tk.PhotoImage(master=root, data=images.CAT_AWAKE, format="png")
         self._img_asleep = tk.PhotoImage(master=root, data=images.CAT_ASLEEP, format="png")
-        self._img_icon = tk.PhotoImage(master=root, data=images.ICON, format="png")
-        root.iconphoto(True, self._img_icon)
+        # Logo en varios tamaños: el sistema elige el adecuado (barra de tareas, Alt+Tab…)
+        self._img_icons = [tk.PhotoImage(master=root, data=d, format="png") for d in images.ICONS]
+        root.iconphoto(True, *reversed(self._img_icons))
 
         # Barra superior: selector de idioma.
         top = tk.Frame(root, bg=BG)

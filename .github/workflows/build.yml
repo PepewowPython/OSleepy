@@ -45,7 +45,7 @@ jobs:
         run: >
           python -m PyInstaller --onefile --windowed --noconfirm
           --name OSleepy
-          --icon packaging/osleepy.png
+          --icon packaging/osleepy.ico
           --paths .
           packaging/windows_entry.py
       - uses: actions/upload-artifact@v4

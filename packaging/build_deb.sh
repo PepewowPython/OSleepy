@@ -10,13 +10,15 @@ PKG="$(mktemp -d)/osleepy_${DEB_VERSION}_all"
 
 install -d "$PKG/DEBIAN" "$PKG/usr/bin" "$PKG/usr/lib/osleepy" \
            "$PKG/usr/share/applications" "$PKG/usr/share/doc/osleepy" \
-           "$PKG/usr/share/icons/hicolor/256x256/apps"
+           "$PKG/usr/share/icons"
 
 cp -r "$ROOT/osleepy" "$PKG/usr/lib/osleepy/"
 find "$PKG/usr/lib/osleepy" -name '__pycache__' -type d -exec rm -rf {} +
 install -m 755 "$ROOT/packaging/osleepy.sh" "$PKG/usr/bin/osleepy"
 install -m 644 "$ROOT/packaging/osleepy.desktop" "$PKG/usr/share/applications/osleepy.desktop"
-install -m 644 "$ROOT/packaging/osleepy.png" "$PKG/usr/share/icons/hicolor/256x256/apps/osleepy.png"
+# Logo en todos los tamaños del tema hicolor (16 px … 512 px y SVG)
+cp -r "$ROOT/packaging/icons/hicolor" "$PKG/usr/share/icons/"
+find "$PKG/usr/share/icons" -type d -exec chmod 755 {} + && find "$PKG/usr/share/icons" -type f -exec chmod 644 {} +
 install -m 644 "$ROOT"/README.md "$ROOT"/README.en.md "$ROOT"/LICENSE "$ROOT"/CHANGELOG.md "$ROOT"/docs/*.md "$PKG/usr/share/doc/osleepy/"
 sed "s/@VERSION@/$DEB_VERSION/" "$ROOT/packaging/debian/control" > "$PKG/DEBIAN/control"
 

@@ -32,7 +32,7 @@ git clone https://github.com/PepewowPython/OSleepy.git
 cd OSleepy
 python -m pip install pyinstaller pillow
 python -m unittest
-python -m PyInstaller --onefile --windowed --noconfirm --name OSleepy --icon packaging\osleepy.png --paths . packaging\windows_entry.py
+python -m PyInstaller --onefile --windowed --noconfirm --name OSleepy --icon packaging\osleepy.ico --paths . packaging\windows_entry.py
 ```
 
 El ejecutable queda en `dist\OSleepy.exe`.

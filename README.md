@@ -172,7 +172,7 @@ OSleepy/
 │   ├── i18n.py         Textos en español e inglés y detección del idioma
 │   ├── gui.py          Interfaz minimalista (Tkinter)
 │   ├── updates.py      Búsqueda de versiones nuevas en GitHub Releases
-│   └── images.py       Mascota e icono incrustados (generado)
+│   └── images.py       Mascota y logo incrustados (generado)
 ├── android/            App Android (Kotlin) y sus pruebas
 ├── tests/              Pruebas automáticas (unittest)
 ├── tools/              Dibujo de la mascota y generador de imágenes

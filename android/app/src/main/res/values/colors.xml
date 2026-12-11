@@ -7,4 +7,5 @@
     <color name="accent">#5E9C76</color>
     <color name="accent_dark">#4C8463</color>
     <color name="warn">#D9644A</color>
+    <color name="ic_launcher_background">#E3EDE6</color>
 </resources>

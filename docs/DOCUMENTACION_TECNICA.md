@@ -20,7 +20,7 @@ OSleepy/
 │   ├── i18n.py         Textos en español e inglés y detección del idioma
 │   ├── gui.py          Interfaz gráfica minimalista con Tkinter
 │   ├── updates.py      Búsqueda de versiones nuevas en GitHub Releases (única red)
-│   └── images.py       Mascota e icono en PNG/base64 (generado, no editar)
+│   └── images.py       Mascota y logo en PNG/base64 (generado, no editar)
 ├── tests/
 │   ├── test_core.py        Pruebas de lógica de tiempo y límites
 │   ├── test_actions.py     Pruebas del comando de apagado (con dobles de prueba)
@@ -38,7 +38,8 @@ OSleepy/
 │   ├── debian/control      Metadatos del paquete .deb
 │   ├── build_deb.sh        Construye dist/*.deb
 │   ├── install_deb.sh      Instala el .deb sin el aviso de _apt
-│   ├── osleepy.png         Icono (generado)
+│   ├── icons/hicolor/      Logo para Linux, 16–512 px y SVG (generado)
+│   ├── osleepy.ico         Logo para Windows, 7 tamaños (generado)
 │   └── windows_entry.py    Entrada de PyInstaller para OSleepy.exe
 ├── tools/
 │   ├── mascot_shapes.py    Dibujo vectorial de la mascota (fuente única)
@@ -144,6 +145,21 @@ python3 tools/render_assets.py
 ninguna, `locale.getlocale()` (que en Windows puede devolver nombres como `Spanish_Spain`).
 Si el idioma no está soportado, usa inglés. Para añadir un idioma: añade su diccionario
 completo, su código a `SUPPORTED` y su etiqueta a `LANGUAGE_NAMES`.
+
+### Logo
+
+El logo es el **busto del gatito** (cabeza, ojos verdes y pecho blanco) sobre fondo verde claro
+`#E3EDE6`, definido en `logo_shapes()` de `tools/mascot_shapes.py`. Se genera para cada sistema
+en su formato nativo:
+
+| Sistema | Archivo | Tamaños |
+|---|---|---|
+| Linux | `/usr/share/icons/hicolor/*/apps/osleepy.png` y `scalable/apps/osleepy.svg` | 16, 22, 24, 32, 48, 64, 128, 256, 512 y SVG |
+| Windows | `packaging/osleepy.ico`, incrustado en `OSleepy.exe` | 16, 24, 32, 48, 64, 128, 256 |
+| Ventana (ambos) | `images.ICONS`, con `iconphoto` | 16 a 256 |
+| Android | Icono adaptativo (fondo + busto), redondo, monocromo (iconos temáticos de Android 13+) y silueta para la notificación | mdpi a xxxhdpi |
+
+En 32 px o menos se omiten las rayas, los brillos y la boca para que siga siendo legible.
 
 ## 5. Flujo de funcionamiento
 
