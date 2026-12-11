@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-## 0.1.0b1 — Beta Linux (actual)
+## 0.1.0b2 — Beta Linux (actual)
 
 - Apagado en X minutos o a una hora HH:MM, con cancelación y cuenta atrás.
 - Modo `--dry-run` para pruebas.

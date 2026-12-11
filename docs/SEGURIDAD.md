@@ -1,4 +1,4 @@
-# Revisión de seguridad — OSleepy 0.1.0b1
+# Revisión de seguridad — OSleepy 0.1.0b2
 
 Objetivo de la revisión: confirmar que OSleepy **solo** puede programar y ejecutar un
 apagado, y que no puede hacer nada más en el sistema.
@@ -10,7 +10,7 @@ apagado, y que no puede hacer nada más en el sistema.
 | Apagar el equipo | Sí | `systemctl poweroff`, ruta resuelta con `shutil.which` |
 | Ejecutar otro comando | No | Solo existe un comando, con argumentos fijos (`POWEROFF_ARGS`) |
 | Usar un shell | No | `shell=False`; prueba `test_only_fixed_poweroff_command_is_run` |
-| Leer o escribir archivos | No | Ningún módulo usa `open()` ni rutas de usuario |
+| Leer o escribir archivos | No | Ningún módulo usa `open()` ni rutas de usuario; las imágenes van incrustadas en `images.py` |
 | Acceder a la red | No | Ningún módulo importa `socket`, `urllib` o `requests` |
 | Ejecutar código dinámico | No | Sin `eval`, `exec`, `pickle` ni `__import__` (prueba `test_security.py`) |
 | Privilegios | No requiere root | No se usa `sudo`; el apagado lo autoriza polkit para la sesión activa |

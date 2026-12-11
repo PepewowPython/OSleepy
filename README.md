@@ -1,14 +1,20 @@
+<p align="center"><img src="assets/mascota.png" width="180" alt="Mascota de OSleepy: gatito gris de ojos verdes"></p>
+
 # OSleepy
 
-Temporizador para **programar el apagado de tu equipo**.
+Temporizador para **programar el apagado de tu equipo**, con una interfaz minimalista
+y un gatito gris de mascota que se duerme mientras espera la hora del apagado.
 
-> **Estado: beta 0.1.0b1 — solo Linux (Debian / Ubuntu).**
+<p align="center"><img src="assets/captura.png" alt="Interfaz de OSleepy: programación, cuenta atrás y aviso final"></p>
+
+> **Estado: beta 0.1.0b2 — solo Linux (Debian / Ubuntu).**
 > La versión para Windows está planificada para después (ver [docs/ROADMAP.md](docs/ROADMAP.md)).
 
 ## ¿Qué hace?
 
 - Programa un apagado **dentro de un tiempo** (`30m`, `1h30m`, `90`) o **a una hora concreta** (`23:00`).
-- Muestra una cuenta atrás y avisa al último minuto.
+- Muestra una cuenta atrás grande con barra de progreso y la pone en rojo durante el último minuto.
+- Teclas: **Intro** programa, **Esc** cancela.
 - Permite **cancelar** el apagado en cualquier momento.
 - Hace **una sola cosa** en el sistema: ejecutar `systemctl poweroff`. No lee ni escribe archivos, no usa red y no puede ejecutar comandos introducidos por el usuario.
 

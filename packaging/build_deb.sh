@@ -9,12 +9,14 @@ DEB_VERSION="$(echo "$VERSION" | sed -E 's/b([0-9]+)$/~b\1/')"
 PKG="$(mktemp -d)/osleepy_${DEB_VERSION}_all"
 
 install -d "$PKG/DEBIAN" "$PKG/usr/bin" "$PKG/usr/lib/osleepy" \
-           "$PKG/usr/share/applications" "$PKG/usr/share/doc/osleepy"
+           "$PKG/usr/share/applications" "$PKG/usr/share/doc/osleepy" \
+           "$PKG/usr/share/icons/hicolor/256x256/apps"
 
 cp -r "$ROOT/osleepy" "$PKG/usr/lib/osleepy/"
 find "$PKG/usr/lib/osleepy" -name '__pycache__' -type d -exec rm -rf {} +
 install -m 755 "$ROOT/packaging/osleepy.sh" "$PKG/usr/bin/osleepy"
 install -m 644 "$ROOT/packaging/osleepy.desktop" "$PKG/usr/share/applications/osleepy.desktop"
+install -m 644 "$ROOT/packaging/osleepy.png" "$PKG/usr/share/icons/hicolor/256x256/apps/osleepy.png"
 install -m 644 "$ROOT"/README.md "$ROOT"/LICENSE "$ROOT"/docs/*.md "$PKG/usr/share/doc/osleepy/"
 sed "s/@VERSION@/$DEB_VERSION/" "$ROOT/packaging/debian/control" > "$PKG/DEBIAN/control"
 

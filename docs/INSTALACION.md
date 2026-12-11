@@ -15,6 +15,7 @@
 | `systemd` | Comando `systemctl poweroff` | Sí (ya viene instalado) |
 | `dpkg-dev` | Herramientas para empaquetar (solo para desarrolladores) | Solo para construir el `.deb` |
 | `git` | Clonar el repositorio | Opcional |
+| `python3-pil` (Pillow) | Regenerar las imágenes de la mascota (`tools/render_assets.py`) | Solo para desarrolladores |
 
 Instalación de los paquetes de ejecución:
 
@@ -32,8 +33,8 @@ sudo apt install dpkg-dev git
 ## 3. Opción A — Paquete .deb (recomendada)
 
 ```bash
-bash packaging/build_deb.sh                       # genera dist/osleepy_0.1.0~b1_all.deb
-sudo apt install ./dist/osleepy_0.1.0~b1_all.deb  # instala dependencias y la app
+bash packaging/build_deb.sh                       # genera dist/osleepy_0.1.0~b2_all.deb
+sudo apt install ./dist/osleepy_0.1.0~b2_all.deb  # instala dependencias y la app
 osleepy                                           # o búscala en el menú de aplicaciones
 ```
 
@@ -61,6 +62,6 @@ el mensaje correspondiente. **No** se debe ejecutar OSleepy con `sudo`.
 ## 6. Comprobar que todo funciona
 
 ```bash
-python3 -m unittest                       # 22 pruebas automáticas
+python3 -m unittest                       # 28 pruebas automáticas
 python3 -m osleepy --dry-run             # prueba manual sin apagar
 ```
