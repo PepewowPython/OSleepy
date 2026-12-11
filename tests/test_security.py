@@ -4,7 +4,9 @@ import unittest
 
 PKG = pathlib.Path(__file__).resolve().parent.parent / "osleepy"
 FORBIDDEN = ["shell=True", "os.system", "os.popen", "eval(", "exec(", "pickle", "__import__(",
-             "urlopen", "requests.", "socket", "subprocess.Popen"]
+             "requests.", "socket", "subprocess.Popen", "http.client", "urlretrieve", "ftplib"]
+NETWORK_TOKENS = ["urllib", "urlopen", "webbrowser"]
+ALLOWED_NETWORK = {"updates.py"}
 ALLOWED_SUBPROCESS = {"actions.py"}
 
 
@@ -22,6 +24,29 @@ class SecurityReviewTests(unittest.TestCase):
             if path.name not in ALLOWED_SUBPROCESS:
                 with self.subTest(file=path.name):
                     self.assertNotIn("subprocess", text)
+
+    def test_only_updates_module_uses_network(self):
+        for path in PKG.glob("*.py"):
+            if path.name in ALLOWED_NETWORK:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for token in NETWORK_TOKENS:
+                with self.subTest(file=path.name, token=token):
+                    self.assertNotIn(token, text)
+
+    def test_updates_only_talks_to_this_repository(self):
+        import re
+        text = (PKG / "updates.py").read_text(encoding="utf-8")
+        urls = re.findall(r"https?://[^\s\"']+", text)
+        self.assertTrue(urls)
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertTrue(url.startswith(("https://api.github.com/repos/{REPO}",
+                                                "https://github.com/{REPO}")), url)
+        self.assertIn('REPO = "PepewowPython/OSleepy"', text)
+        self.assertNotIn(".data", text)       # nunca se envían datos
+        self.assertNotIn("open(", text.replace("urlopen(", "").replace("webbrowser.open", "")
+                         .replace("def open_release_page(", ""))
 
     def test_only_actions_module_uses_ctypes(self):
         for path in PKG.glob("*.py"):

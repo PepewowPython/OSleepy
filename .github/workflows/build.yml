@@ -1,0 +1,117 @@
+name: Build
+
+# Compila y prueba OSleepy para Linux (.deb), Windows (.exe) y Android (.apk).
+# Al subir una etiqueta v* (p. ej. v0.1.0b4) publica además una release en GitHub con los tres archivos.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pruebas (las de interfaz se omiten sin pantalla)
+        run: python -m unittest -v
+      - name: Construir el paquete .deb
+        run: bash packaging/build_deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OSleepy-linux
+          path: dist/*.deb
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller pillow
+      - name: Pruebas
+        run: python -m unittest
+      - name: Construir OSleepy.exe
+        run: >
+          python -m PyInstaller --onefile --windowed --noconfirm
+          --name OSleepy
+          --icon packaging/osleepy.png
+          --paths .
+          packaging/windows_entry.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OSleepy-windows
+          path: dist/OSleepy.exe
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Preparar la clave de firma (si está configurada)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/osleepy.p12"
+            echo "OSLEEPY_KEYSTORE=$RUNNER_TEMP/osleepy.p12" >> "$GITHUB_ENV"
+            echo "APK firmado con la clave de OSleepy."
+          else
+            echo "::warning::Sin secreto ANDROID_KEYSTORE_B64: el APK se firma con una clave de depuración."
+          fi
+      - name: Pruebas y compilación del APK
+        env:
+          OSLEEPY_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          OSLEEPY_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          OSLEEPY_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle -p android --no-daemon testDebugUnitTest assembleRelease
+      - name: Renombrar el APK
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android/app/build.gradle.kts)
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/OSleepy-$VERSION.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OSleepy-android
+          path: dist/*.apk
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publicar la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          ls -la dist
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "OSleepy $VERSION" \
+            --notes-file notes.md \
+            --prerelease

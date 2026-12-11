@@ -51,6 +51,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "cli.dry_run": "simula la acción: muestra el aviso pero NO apaga ni suspende",
         "cli.lang": "idioma de la interfaz (por defecto, el del sistema)",
         "cli.no_tk": "Falta Tkinter. En Ubuntu/Debian instala: sudo apt install python3-tk",
+        "cli.no_update_check": "no buscar versiones nuevas al abrir",
+        "update.check": "buscar actualizaciones",
+        "update.checking": "buscando…",
+        "update.latest": "tienes la última versión",
+        "update.error": "no se pudo comprobar",
+        "update.available": "Nueva versión {version} · descargar",
     },
     "en": {
         "app.subtitle": "shut down or sleep your computer on time",
@@ -92,6 +98,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "cli.dry_run": "simulate the action: show the warning but do NOT shut down or sleep",
         "cli.lang": "interface language (defaults to the system language)",
         "cli.no_tk": "Tkinter is missing. On Ubuntu/Debian install: sudo apt install python3-tk",
+        "cli.no_update_check": "don't check for new versions on startup",
+        "update.check": "check for updates",
+        "update.checking": "checking…",
+        "update.latest": "you're up to date",
+        "update.error": "couldn't check",
+        "update.available": "New version {version} · download",
     },
 }
 

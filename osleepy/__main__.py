@@ -14,6 +14,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="osleepy", description=tr.t("cli.description"))
     parser.add_argument("--dry-run", action="store_true", help=tr.t("cli.dry_run"))
     parser.add_argument("--lang", choices=i18n.SUPPORTED, help=tr.t("cli.lang"))
+    parser.add_argument("--no-update-check", action="store_true", help=tr.t("cli.no_update_check"))
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args = parser.parse_args(argv)
 
@@ -23,7 +24,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(tr.t("cli.no_tk"), file=sys.stderr)
         return 1
 
-    gui.run(dry_run=args.dry_run, language=args.lang)
+    gui.run(dry_run=args.dry_run, language=args.lang, update_check=not args.no_update_check)
     return 0
 
 

@@ -6,6 +6,7 @@ Crea:
 - assets/mascota.svg, assets/mascota.png, assets/mascota-durmiendo.png
 - packaging/osleepy.png (icono de 256 px para el menú y para el .exe)
 - osleepy/images.py (PNG en base64 que la app carga sin leer archivos)
+- android/app/src/main/res: mascota (drawable-nodpi) e icono de lanzador (mipmap-*)
 """
 
 from __future__ import annotations
@@ -98,6 +99,15 @@ def main() -> None:
         "",
     ]
     (ROOT / "osleepy" / "images.py").write_text("\n".join(lines), encoding="utf-8")
+
+    res = ROOT / "android" / "app" / "src" / "main" / "res"
+    (res / "drawable-nodpi").mkdir(parents=True, exist_ok=True)
+    render(480).save(res / "drawable-nodpi" / "cat_awake.png", optimize=True)
+    render(480, asleep=True).save(res / "drawable-nodpi" / "cat_asleep.png", optimize=True)
+    for density, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
+        folder = res / f"mipmap-{density}"
+        folder.mkdir(exist_ok=True)
+        render(px, background=ICON_BG).save(folder / "ic_launcher.png", optimize=True)
     print("Imágenes generadas.")
 
 

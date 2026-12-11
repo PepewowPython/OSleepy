@@ -1,8 +1,26 @@
 # Registro de cambios
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
-Versiones según [PEP 440](https://peps.python.org/pep-0440/) (`0.1.0b3` = beta 3 de la 0.1.0).
-En Debian la beta se escribe `0.1.0~b3`.
+Versiones según [PEP 440](https://peps.python.org/pep-0440/) (`0.1.0b4` = beta 4 de la 0.1.0).
+En Debian la beta se escribe `0.1.0~b4`.
+
+## [0.1.0b4] — 2026-12-11
+
+### Añadido
+- **App Android (APK)**: temporizador de sueño que, al terminar, pausa la música y los vídeos y
+  apaga la pantalla. Misma interfaz minimalista con el gatito, modos «Dentro de» / «A las»,
+  atajos, +5 min, cuenta atrás en la notificación e idioma español/inglés.
+- **Buscar actualizaciones** en escritorio y Android: consulta las releases de GitHub al abrir
+  (desactivable con `--no-update-check` en escritorio) y con el enlace «buscar actualizaciones».
+  Si hay una versión nueva, muestra un aviso que abre su página de descarga. No descarga ni
+  instala nada por su cuenta.
+- Workflow único `Build`: pruebas y compilación de `.deb`, `.exe` y `.apk`; al subir una etiqueta
+  `v*` publica la release con los tres archivos.
+- Prueba que obliga a que escritorio y Android tengan la misma versión.
+
+### Cambiado
+- Seguridad: OSleepy ya usa la red, solo para la consulta de versiones a una URL fija de este
+  repositorio. Revisión de seguridad actualizada.
 
 ## [0.1.0b3] — 2026-12-11
 

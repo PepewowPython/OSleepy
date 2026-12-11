@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import threading
 import tkinter as tk
 from datetime import datetime, timedelta
 from tkinter import font as tkfont
 from tkinter import messagebox
 from typing import Callable
 
-from . import __version__, actions, core, i18n, images
+from . import __version__, actions, core, i18n, images, updates
 
 WARNING_SECONDS = 60
 TICK_MS = 250
@@ -107,6 +108,9 @@ class OSleepyApp:
         perform: Callable[[str], None] = actions.perform,
         clock: Callable[[], datetime] = datetime.now,
         language: str | None = None,
+        update_check: bool = True,
+        check_update: Callable[[], updates.Update | None] | None = None,
+        open_url: Callable[[str], None] = updates.open_release_page,
     ) -> None:
         self.root = root
         self.dry_run = dry_run
@@ -119,6 +123,12 @@ class OSleepyApp:
         self._view: str | None = None
         self._warned = False
         self._values = {"duration": tk.StringVar(value="30m"), "clock": tk.StringVar(value="23:00")}
+        self._check_update = check_update or (lambda: updates.check_for_update(__version__))
+        self._open_url = open_url
+        self._update: updates.Update | None = None
+        self._update_state = "idle"      # idle | checking | latest | error | available
+        self._update_result: tuple | None = None  # lo escribe el hilo de comprobación
+        self._update_manual = False
 
         family = _pick_family(root)
         f = lambda size, weight="normal": (family, size, weight)  # noqa: E731
@@ -140,9 +150,16 @@ class OSleepyApp:
         self.lang.value = self.tr.lang
         self.lang._paint()
         self.lang.pack(side="right", padx=12, pady=(8, 0))
+        self.update_banner = tk.Label(top, font=f(9, "bold"), bg=BG, fg=ACCENT, cursor="hand2")
+        self.update_banner.bind("<Button-1>", lambda _e: self._open_update())
 
-        self.footer = tk.Label(root, font=f(8), bg=BG, fg=MUTED)
-        self.footer.pack(side="bottom", pady=10)
+        footer = tk.Frame(root, bg=BG)
+        footer.pack(side="bottom", pady=10)
+        self.footer = tk.Label(footer, font=f(8), bg=BG, fg=MUTED)
+        self.footer.pack(side="left")
+        self.update_link = tk.Label(footer, font=f(8, "underline"), bg=BG, fg=MUTED, cursor="hand2")
+        self.update_link.pack(side="left")
+        self.update_link.bind("<Button-1>", lambda _e: self.check_updates(manual=True))
 
         # Mascota: despierta sin nada programado; dormida mientras espera.
         self.cat = tk.Canvas(root, width=220, height=164, bg=BG, highlightthickness=0)
@@ -208,6 +225,8 @@ class OSleepyApp:
         self._apply_texts()
         self._refresh()
         self._after_id = self.root.after(TICK_MS, self._tick)
+        if update_check:
+            self.check_updates(manual=False)
 
     # --- textos e idioma ---------------------------------------------------
 
@@ -229,8 +248,53 @@ class OSleepyApp:
         self.schedule_btn.configure(text=self.t(f"button.schedule.{self.action.value}"))
         self.snooze_btn.configure(text=self.t("button.snooze"))
         self.cancel_btn.configure(text=self.t("button.cancel"))
-        footer = f"v{__version__}" + (" · " + self.t("footer.dry_run") if self.dry_run else "")
+        footer = f"v{__version__}" + (" · " + self.t("footer.dry_run") if self.dry_run else "") + " · "
         self.footer.configure(text=footer)
+        self._paint_update()
+
+    # --- actualizaciones ---------------------------------------------------
+
+    def check_updates(self, manual: bool = True) -> None:
+        """Consulta GitHub en un hilo aparte; el resultado se recoge en `_tick`."""
+        if self._update_state == "checking":
+            return
+        self._update_manual = manual
+        self._update_state = "checking"
+        self._paint_update()
+
+        def worker() -> None:
+            try:
+                self._update_result = ("ok", self._check_update())
+            except updates.UpdateError:
+                self._update_result = ("error", None)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _collect_update(self) -> None:
+        if self._update_result is None:
+            return
+        status, update = self._update_result
+        self._update_result = None
+        if status == "error":
+            self._update_state = "error" if self._update_manual else "idle"
+        elif update is None:
+            self._update_state = "latest" if self._update_manual else "idle"
+        else:
+            self._update, self._update_state = update, "available"
+        self._paint_update()
+
+    def _paint_update(self) -> None:
+        key = {"checking": "update.checking", "latest": "update.latest",
+               "error": "update.error"}.get(self._update_state, "update.check")
+        self.update_link.configure(text=self.t(key))
+        if self._update is not None:
+            self.update_banner.configure(text=self.t("update.available", version=self._update.version))
+            if not self.update_banner.winfo_manager():
+                self.update_banner.pack(side="left", padx=12, pady=(8, 0))
+
+    def _open_update(self) -> None:
+        if self._update is not None:
+            self._open_url(self._update.url)
 
     # --- acciones de usuario ---------------------------------------------
 
@@ -287,6 +351,7 @@ class OSleepyApp:
         self.notice.configure(text=text, fg=color)
 
     def _tick(self) -> None:
+        self._collect_update()
         now = self._clock()
         if self.timer.is_due(now):
             self._fire(now)
@@ -363,7 +428,7 @@ class OSleepyApp:
         self.root.destroy()
 
 
-def run(dry_run: bool = False, language: str | None = None) -> None:
+def run(dry_run: bool = False, language: str | None = None, update_check: bool = True) -> None:
     root = tk.Tk(className="osleepy")
-    OSleepyApp(root, dry_run=dry_run, language=language)
+    OSleepyApp(root, dry_run=dry_run, language=language, update_check=update_check)
     root.mainloop()

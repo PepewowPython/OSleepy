@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">OSleepy</string>
+    <string name="lang_es" translatable="false">ES</string>
+    <string name="lang_en" translatable="false">EN</string>
+    <string name="zzz" translatable="false">z z</string>
+    <string name="cat_description">OSleepy mascot: a grey kitten</string>
+    <string name="subtitle">sleep timer: pauses audio and turns off the screen</string>
+    <string name="option_pause_audio">Pause music and videos</string>
+    <string name="option_lock_screen">Turn off the screen</string>
+    <string name="mode_duration">In</string>
+    <string name="mode_clock">At</string>
+    <string name="hint_duration">minutes or 45m · 1h30m</string>
+    <string name="hint_clock">24-hour time · HH:MM</string>
+    <string name="button_schedule">Start timer</string>
+    <string name="button_cancel">Cancel</string>
+    <string name="button_snooze">+5 min</string>
+    <string name="info_at">ends at %1$s</string>
+    <string name="info_tomorrow">%1$s (tomorrow)</string>
+    <string name="warn_soon">Ending soon</string>
+    <string name="notice_cancelled">Cancelled.</string>
+    <string name="notice_nothing_selected">Choose at least one option.</string>
+    <string name="notice_done">The timer finished at %1$s.</string>
+    <string name="notice_exact_alarm">For an exact time, allow alarms for OSleepy · tap here</string>
+    <string name="admin_explanation">OSleepy only uses this permission to turn off the screen when the timer ends.</string>
+    <string name="notification_channel">Timer</string>
+    <string name="notification_running">Ends at %1$s</string>
+    <string name="notification_done_title">Good night</string>
+    <string name="notification_done_text">The OSleepy timer has finished.</string>
+    <string name="error_bad_duration">Invalid duration. Examples: 90, 45m, 1h, 1h30m.</string>
+    <string name="error_bad_clock">Invalid time. Use HH:MM, for example 23:30.</string>
+    <string name="error_clock_range">Time out of range.</string>
+    <string name="error_too_soon">Set the timer at least 10 seconds ahead.</string>
+    <string name="error_too_far">You can not set more than 24 hours.</string>
+    <string name="error_not_active">The timer is not running.</string>
+    <string name="update_check">check for updates</string>
+    <string name="update_checking">checking…</string>
+    <string name="update_latest">you are up to date</string>
+    <string name="update_error">could not check</string>
+    <string name="update_available">New version %1$s · download</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cat_description">Mascota de OSleepy: un gatito gris</string>
+    <string name="subtitle">temporizador de sueño: pausa el audio y apaga la pantalla</string>
+    <string name="option_pause_audio">Pausar música y vídeos</string>
+    <string name="option_lock_screen">Apagar la pantalla</string>
+    <string name="mode_duration">Dentro de</string>
+    <string name="mode_clock">A las</string>
+    <string name="hint_duration">minutos o formato 45m · 1h30m</string>
+    <string name="hint_clock">hora en formato 24 h · HH:MM</string>
+    <string name="button_schedule">Iniciar temporizador</string>
+    <string name="button_cancel">Cancelar</string>
+    <string name="button_snooze">+5 min</string>
+    <string name="info_at">termina a las %1$s</string>
+    <string name="info_tomorrow">%1$s (mañana)</string>
+    <string name="warn_soon">Termina en breve</string>
+    <string name="notice_cancelled">Cancelado.</string>
+    <string name="notice_nothing_selected">Elige al menos una opción.</string>
+    <string name="notice_done">El temporizador terminó a las %1$s.</string>
+    <string name="notice_exact_alarm">Para mayor precisión, permite las alarmas de OSleepy · toca aquí</string>
+    <string name="admin_explanation">OSleepy solo usa este permiso para apagar la pantalla al terminar el temporizador.</string>
+    <string name="notification_channel">Temporizador</string>
+    <string name="notification_running">Termina a las %1$s</string>
+    <string name="notification_done_title">Buenas noches</string>
+    <string name="notification_done_text">El temporizador de OSleepy ha terminado.</string>
+    <string name="error_bad_duration">Duración no válida. Ejemplos: 90, 45m, 1h, 1h30m.</string>
+    <string name="error_bad_clock">Hora no válida. Usa HH:MM, por ejemplo 23:30.</string>
+    <string name="error_clock_range">Hora fuera de rango.</string>
+    <string name="error_too_soon">Programa el temporizador con al menos 10 segundos de antelación.</string>
+    <string name="error_too_far">No se puede programar a más de 24 horas.</string>
+    <string name="error_not_active">El temporizador no está en marcha.</string>
+    <string name="update_check">buscar actualizaciones</string>
+    <string name="update_checking">buscando…</string>
+    <string name="update_latest">tienes la última versión</string>
+    <string name="update_error">no se pudo comprobar</string>
+    <string name="update_available">Nueva versión %1$s · descargar</string>
+</resources>

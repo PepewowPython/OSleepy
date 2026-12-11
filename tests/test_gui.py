@@ -27,7 +27,7 @@ class GuiTests(unittest.TestCase):
         self.root.withdraw()
         self.clock = FakeClock(datetime(2026, 1, 10, 20, 0, 0))
         self.calls = []
-        self.app = gui.OSleepyApp(self.root, clock=self.clock, language="es",
+        self.app = gui.OSleepyApp(self.root, clock=self.clock, language="es", update_check=False,
                                   perform=lambda action: self.calls.append(action))
 
     def tearDown(self):
@@ -73,7 +73,7 @@ class GuiTests(unittest.TestCase):
         self.root = tk.Tk()
         self.root.withdraw()
         app = self.app = gui.OSleepyApp(self.root, dry_run=True, clock=self.clock, language="es",
-                                        perform=lambda action: self.calls.append(action))
+                                        update_check=False, perform=lambda action: self.calls.append(action))
         app._values["duration"].set("1")
         app.schedule()
         self.clock.now += timedelta(minutes=2)
@@ -126,6 +126,53 @@ class GuiTests(unittest.TestCase):
         self.clock.now += timedelta(minutes=1)
         self.app._tick()
         self.assertIn("código 1", self.app.notice.cget("text"))
+
+    def _wait_update(self, app):
+        import time
+        for _ in range(100):
+            app._tick()
+            if app._update_state not in ("checking",):
+                return
+            time.sleep(0.01)
+        self.fail("la comprobación no terminó")
+
+    def _new_app(self, **kwargs):
+        self.app.close()
+        self.root = tk.Tk()
+        self.root.withdraw()
+        self.app = gui.OSleepyApp(self.root, clock=self.clock, language="es",
+                                  perform=lambda action: self.calls.append(action), **kwargs)
+        return self.app
+
+    def test_update_available_shows_banner_and_opens_page(self):
+        from osleepy import updates
+        opened = []
+        url = "https://github.com/PepewowPython/OSleepy/releases/tag/v9.0.0"
+        app = self._new_app(check_update=lambda: updates.Update("9.0.0", url), open_url=opened.append)
+        self._wait_update(app)
+        self.assertEqual(app._update_state, "available")
+        self.assertIn("Nueva versión 9.0.0", app.update_banner.cget("text"))
+        app._open_update()
+        self.assertEqual(opened, [url])
+
+    def test_silent_check_hides_errors_but_manual_shows_them(self):
+        from osleepy import updates
+
+        def failing():
+            raise updates.UpdateError()
+
+        app = self._new_app(check_update=failing)
+        self._wait_update(app)
+        self.assertEqual(app.update_link.cget("text"), "buscar actualizaciones")
+        app.check_updates(manual=True)
+        self._wait_update(app)
+        self.assertEqual(app.update_link.cget("text"), "no se pudo comprobar")
+
+    def test_manual_check_up_to_date(self):
+        app = self._new_app(update_check=False, check_update=lambda: None)
+        app.check_updates(manual=True)
+        self._wait_update(app)
+        self.assertEqual(app.update_link.cget("text"), "tienes la última versión")
 
 
 if __name__ == "__main__":
