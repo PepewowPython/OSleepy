@@ -6,7 +6,11 @@
 - Modo `--dry-run` para pruebas.
 - Paquete `.deb` para Ubuntu/Debian.
 
-## 0.2.0 — Beta Windows
+## 0.2.0 — Beta Windows (en curso)
+
+Ya añadido: acción `shutdown /s /t 0` en `actions.py` (con prueba), entrada para PyInstaller
+(`packaging/windows_entry.py`) y flujo de GitHub Actions (`.github/workflows/build-windows.yml`)
+que genera `OSleepy.exe`. Falta probarlo en Windows 10/11.
 
 Objetivo: misma funcionalidad y mismos límites de alcance en Windows 10/11.
 

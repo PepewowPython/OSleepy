@@ -24,6 +24,19 @@ class PowerOffTests(unittest.TestCase):
     def test_fixed_arguments_only(self):
         self.assertEqual(actions.POWEROFF_ARGS, ("poweroff",))
 
+    def test_windows_uses_fixed_shutdown_command(self):
+        calls = []
+
+        def fake_runner(cmd, **kwargs):
+            calls.append((cmd, kwargs))
+            return subprocess.CompletedProcess(cmd, 0)
+
+        actions.power_off(runner=fake_runner, which=lambda n: "C:\\Windows\\System32\\shutdown.exe",
+                          platform="win32")
+        cmd, kwargs = calls[0]
+        self.assertEqual(cmd, ["C:\\Windows\\System32\\shutdown.exe", "/s", "/t", "0"])
+        self.assertIs(kwargs["shell"], False)
+
     def test_missing_systemctl_is_error_and_nothing_runs(self):
         calls = []
         with self.assertRaises(actions.ActionError):

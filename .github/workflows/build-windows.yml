@@ -1,0 +1,36 @@
+name: Build Windows exe
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Ejecutar pruebas
+        run: python -m unittest
+
+      - name: Construir OSleepy.exe
+        run: >
+          python -m PyInstaller --onefile --windowed --noconfirm
+          --name OSleepy
+          --paths .
+          packaging/windows_entry.py
+
+      - name: Subir el ejecutable
+        uses: actions/upload-artifact@v4
+        with:
+          name: OSleepy-windows
+          path: dist/OSleepy.exe

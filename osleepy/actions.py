@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 from typing import Callable, Sequence
 
 # Argumentos fijos. No se aceptan argumentos externos.
-POWEROFF_ARGS: tuple[str, ...] = ("poweroff",)
+POWEROFF_ARGS: tuple[str, ...] = ("poweroff",)          # Linux: systemctl poweroff
+WINDOWS_SHUTDOWN_ARGS: tuple[str, ...] = ("/s", "/t", "0")  # Windows: shutdown /s /t 0
 COMMAND_TIMEOUT_S = 60
 
 
@@ -22,8 +24,16 @@ class ActionError(RuntimeError):
     """No se pudo ejecutar el apagado."""
 
 
-def build_poweroff_command(which: Callable[[str], str | None] = shutil.which) -> list[str]:
+def build_poweroff_command(
+    which: Callable[[str], str | None] = shutil.which,
+    platform: str = sys.platform,
+) -> list[str]:
     """Devuelve la lista exacta de argumentos que se ejecutará."""
+    if platform == "win32":
+        executable = which("shutdown")
+        if not executable:
+            raise ActionError("No se encontró 'shutdown.exe' en Windows.")
+        return [executable, *WINDOWS_SHUTDOWN_ARGS]
     executable = which("systemctl")
     if not executable:
         raise ActionError("No se encontró 'systemctl'. OSleepy necesita systemd.")
@@ -33,9 +43,10 @@ def build_poweroff_command(which: Callable[[str], str | None] = shutil.which) ->
 def power_off(
     runner: Callable[..., subprocess.CompletedProcess] = subprocess.run,
     which: Callable[[str], str | None] = shutil.which,
+    platform: str = sys.platform,
 ) -> None:
-    """Apaga el equipo mediante systemd (requiere sesión activa de escritorio)."""
-    command: Sequence[str] = build_poweroff_command(which)
+    """Apaga el equipo (systemd en Linux, shutdown.exe en Windows)."""
+    command: Sequence[str] = build_poweroff_command(which, platform)
     try:
         runner(list(command), check=True, shell=False, timeout=COMMAND_TIMEOUT_S)
     except subprocess.CalledProcessError as exc:
