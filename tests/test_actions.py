@@ -12,7 +12,7 @@ class PowerOffTests(unittest.TestCase):
             calls.append((cmd, kwargs))
             return subprocess.CompletedProcess(cmd, 0)
 
-        actions.power_off(runner=fake_runner, which=lambda name: "/usr/bin/" + name)
+        actions.power_off(runner=fake_runner, which=lambda name: "/usr/bin/" + name, platform="linux")
 
         self.assertEqual(len(calls), 1)
         cmd, kwargs = calls[0]
@@ -40,7 +40,7 @@ class PowerOffTests(unittest.TestCase):
     def test_missing_systemctl_is_error_and_nothing_runs(self):
         calls = []
         with self.assertRaises(actions.ActionError):
-            actions.power_off(runner=lambda *a, **k: calls.append(a), which=lambda name: None)
+            actions.power_off(runner=lambda *a, **k: calls.append(a), which=lambda name: None, platform="linux")
         self.assertEqual(calls, [])
 
     def test_failed_command_raises_action_error(self):
@@ -48,14 +48,14 @@ class PowerOffTests(unittest.TestCase):
             raise subprocess.CalledProcessError(1, cmd)
 
         with self.assertRaises(actions.ActionError):
-            actions.power_off(runner=failing, which=lambda name: "/usr/bin/systemctl")
+            actions.power_off(runner=failing, which=lambda name: "/usr/bin/systemctl", platform="linux")
 
     def test_timeout_raises_action_error(self):
         def timing_out(cmd, **kwargs):
             raise subprocess.TimeoutExpired(cmd, kwargs.get("timeout"))
 
         with self.assertRaises(actions.ActionError):
-            actions.power_off(runner=timing_out, which=lambda name: "/usr/bin/systemctl")
+            actions.power_off(runner=timing_out, which=lambda name: "/usr/bin/systemctl", platform="linux")
 
 
 if __name__ == "__main__":
