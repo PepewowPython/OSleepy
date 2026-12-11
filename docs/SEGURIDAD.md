@@ -1,10 +1,12 @@
-# Revisión de seguridad — OSleepy 0.1.0b3
+# Revisión de seguridad — OSleepy 0.1.0b4
 
 Objetivo de la revisión: confirmar que OSleepy **solo** puede programar y ejecutar un
 **apagado** o una **suspensión**, y que no puede hacer nada más en el sistema.
 
-> Cambio de alcance en 0.1.0b3: se añadió la suspensión por decisión del propietario del
-> proyecto. Se mantiene una lista blanca cerrada de dos acciones.
+> Cambios de alcance por decisión del propietario del proyecto:
+> - 0.1.0b3: se añadió la suspensión. Se mantiene una lista blanca cerrada de dos acciones.
+> - 0.1.0b4: se añadió la **búsqueda de actualizaciones** (red, solo lectura) y la **app Android**
+>   (secciones 8 y 9).
 
 ## 1. Alcance permitido
 
@@ -16,7 +18,8 @@ Objetivo de la revisión: confirmar que OSleepy **solo** puede programar y ejecu
 | Ejecutar otro comando | No | Solo hay argumentos fijos (`LINUX_ARGS`, `WINDOWS_SHUTDOWN_ARGS`) |
 | Usar un shell | No | `shell=False`; prueba `test_only_fixed_poweroff_command_is_run` |
 | Leer o escribir archivos | No | Ningún módulo usa `open()` ni rutas de usuario; las imágenes van incrustadas en `images.py` |
-| Acceder a la red | No | Ningún módulo importa `socket`, `urllib` o `requests` |
+| Acceder a la red | Solo para buscar versiones | `updates.py` hace un GET a una URL fija de la API de GitHub de este repositorio; ningún otro módulo usa `urllib` ni `webbrowser` (pruebas `test_only_updates_module_uses_network` y `test_updates_only_talks_to_this_repository`) |
+| Descargar o instalar actualizaciones | No | Solo se abre en el navegador la página de la release, tras comprobar que pertenece a este repositorio |
 | Ejecutar código dinámico | No | Sin `eval`, `exec`, `pickle` ni `__import__` (prueba `test_security.py`) |
 | Privilegios | No requiere root | No se usa `sudo`; el apagado lo autoriza polkit para la sesión activa |
 | Persistencia / arranque automático | No | No se instala ningún servicio ni tarea programada |
@@ -73,6 +76,9 @@ sustituyen, una revisión humana del código (ver sección 6).
 - [ ] El lanzador `packaging/osleepy.sh` mantiene `-I` y la ruta fija.
 - [ ] Probado con `--dry-run` en una máquina virtual.
 - [ ] Probados el apagado y la suspensión reales, «+5 min» y la cancelación en una máquina virtual.
+- [ ] `updates.py` y `UpdateChecker.kt` siguen apuntando solo a este repositorio y no descargan nada.
+- [ ] `device_admin.xml` solo contiene `force-lock`; los permisos del manifiesto no han crecido.
+- [ ] Probado el APK en un móvil real: pausa de audio, apagado de pantalla y notificación.
 - [ ] Los paquetes `.deb` no incluyen `__pycache__`, claves ni datos personales.
 
 ## 6. Revisión manual pendiente
@@ -91,3 +97,44 @@ prueba en Ubuntu LTS y Debian estable, con sesiones GNOME, KDE y XFCE.
   activada en el sistema; OSleepy no cambia esa configuración.
 - No hay firma digital del `.deb` todavía; para distribuirlo fuera del repositorio conviene
   publicar un hash SHA-256 con cada versión.
+
+## 8. Búsqueda de actualizaciones (escritorio y Android)
+
+| Aspecto | Detalle |
+|---|---|
+| Qué se consulta | `GET https://api.github.com/repos/PepewowPython/OSleepy/releases?per_page=20` |
+| Cuándo | Una vez al abrir la app (en segundo plano) y cuando el usuario pulsa «buscar actualizaciones» |
+| Qué se envía | Nada propio: sin cuerpo, sin cookies, sin identificadores. Cabecera `User-Agent: OSleepy-update-check`. GitHub ve la IP, como con cualquier visita web |
+| Qué se hace con la respuesta | Se lee como máximo 1 MB, se interpreta como JSON y solo se usan `tag_name`, `draft` y `html_url` |
+| Qué se abre | La página de la release en el navegador, **solo si** su URL empieza por `https://github.com/PepewowPython/OSleepy/releases/`. Si no, se abre la lista de releases |
+| Qué NO hace | No descarga, no instala, no ejecuta nada y no reintenta en bucle |
+| Errores | Sin red o con respuesta extraña no pasa nada: en la comprobación automática no se muestra nada; en la manual, «no se pudo comprobar» |
+| Desactivar | Escritorio: `osleepy --no-update-check` |
+
+Amenazas consideradas:
+
+| Amenaza | Mitigación |
+|---|---|
+| Respuesta manipulada que lleve a una web falsa | Validación estricta del prefijo de la URL |
+| Respuesta enorme o malformada | Límite de 1 MB, tiempo de espera de 8 s y errores controlados |
+| Rastreo del usuario | No se envían datos ni identificadores; la comprobación automática se puede desactivar |
+| Instalación de código malicioso | La app nunca descarga ni ejecuta: el usuario decide qué descargar |
+
+## 9. App Android
+
+| Capacidad | Permitida | Cómo se garantiza |
+|---|---|---|
+| Pausar audio | Sí | Tecla multimedia «pausa» y petición de foco de audio (`SleepActions.kt`) |
+| Apagar/bloquear la pantalla | Sí, si el usuario lo permite | `DevicePolicyManager.lockNow()` con un administrador de dispositivo que solo declara `force-lock` |
+| Apagar, reiniciar o suspender el teléfono | No | Android no lo permite a apps normales; la app no lo intenta |
+| Borrar datos, cambiar contraseñas | No | `device_admin.xml` solo contiene `<force-lock />` |
+| Red | Solo buscar versiones | `UpdateChecker.kt`: misma URL fija y mismas validaciones que en escritorio |
+| Datos personales | No | Sin permisos de ubicación, contactos, almacenamiento, micrófono ni cámara |
+| Componentes expuestos | Mínimos | `SleepReceiver` no exportado; `PendingIntent` inmutables; `AdminReceiver` protegido con `BIND_DEVICE_ADMIN` |
+| Copias de seguridad | No | `android:allowBackup="false"` |
+
+Datos guardados en el móvil (privados de la app): la hora programada, las opciones elegidas y el
+idioma. Al desinstalar se borran.
+
+Firma: el APK publicado debe firmarse siempre con la misma clave, guardada como secreto del
+repositorio y **nunca** en el código (ver [PUBLICAR_VERSION.md](PUBLICAR_VERSION.md)).

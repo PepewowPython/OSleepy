@@ -10,7 +10,11 @@
 
 ## Opción A: descargar el ejecutable generado por GitHub
 
-1. Entra en la pestaña **Actions** del repositorio y abre el flujo **Build Windows exe**.
+**Lo más fácil:** descarga `OSleepy.exe` desde la página de **Releases** del repositorio.
+
+Para una compilación más reciente que la última release:
+
+1. Entra en la pestaña **Actions** del repositorio y abre el flujo **Build**.
 2. Abre la ejecución más reciente con ✅.
 3. En **Artifacts**, descarga **OSleepy-windows** (es un `.zip` con `OSleepy.exe`).
 

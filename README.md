@@ -3,15 +3,17 @@
 <h1 align="center">OSleepy</h1>
 
 <p align="center">
-  Temporizador minimalista para <b>apagar o suspender tu equipo</b> a la hora que elijas.<br>
+  Temporizador minimalista para <b>apagar o suspender tu equipo</b> a la hora que elijas,<br>
+  y temporizador de sueño para <b>Android</b> que pausa la música y apaga la pantalla.<br>
   Su mascota, un gatito gris, se duerme mientras espera.<br>
   <a href="README.en.md">English version</a>
 </p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versión-0.1.0b3_beta-5E9C76">
+  <img alt="Versión" src="https://img.shields.io/badge/versión-0.1.0b4_beta-5E9C76">
   <img alt="Linux" src="https://img.shields.io/badge/Linux-Ubuntu_%7C_Debian-8B8E93">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-beta_en_pruebas-8B8E93">
+  <img alt="Android" src="https://img.shields.io/badge/Android-8.0+_APK-8B8E93">
   <img alt="Idiomas" src="https://img.shields.io/badge/idiomas-español_%7C_English-8B8E93">
   <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-2E3033">
 </p>
@@ -44,8 +46,12 @@ asegurarte de que el ordenador no se queda encendido toda la noche.
 - **Suspender** lo deja en reposo con el mínimo consumo y la sesión guardada en memoria.
   Al pulsar una tecla o el botón de encendido, vuelves a donde estabas.
 
-Está hecha a propósito para que no pueda hacer nada más: no reinicia, no ejecuta comandos, no lee
-ni escribe archivos y no usa la red.
+Está hecha a propósito para que no pueda hacer nada más: no reinicia, no ejecuta comandos y no
+lee ni escribe archivos. Su única conexión a internet es para **buscar versiones nuevas** en este
+repositorio, y nunca descarga ni instala nada por su cuenta.
+
+En **Android**, donde una app no puede apagar el teléfono, OSleepy es un temporizador de sueño:
+al terminar pausa la música y los vídeos y apaga la pantalla. Ver [docs/ANDROID.md](docs/ANDROID.md).
 
 ## Características
 
@@ -62,16 +68,23 @@ ni escribe archivos y no usa la red.
 | ✋ **Cancelar siempre** | Botón *Cancelar* o tecla **Esc** en cualquier momento |
 | 🛡️ **Protecciones** | Mínimo 10 segundos, máximo 24 horas, confirmación al cerrar con un apagado activo |
 | 🧪 **Simulación** | `--dry-run` muestra todo el proceso sin apagar el equipo |
+| 🔄 **Actualizaciones** | Avisa de versiones nuevas publicadas en GitHub y abre su página de descarga |
+| 📱 **Android** | APK con temporizador de sueño: pausa el audio y apaga la pantalla |
 | 🎨 **Minimalista** | Una sola columna, sin ventanas emergentes, tipografía del sistema |
 
 ## Instalación
+
+### Descargas
+
+Las versiones publicadas están en la página de **[Releases](https://github.com/PepewowPython/OSleepy/releases)**,
+con el `.deb` para Linux, el `.exe` para Windows y el `.apk` para Android.
 
 ### Linux (Ubuntu 22.04+ / Debian 12+)
 
 ```bash
 git clone https://github.com/PepewowPython/OSleepy.git
 cd OSleepy
-bash packaging/build_deb.sh      # crea dist/osleepy_0.1.0~b3_all.deb
+bash packaging/build_deb.sh      # crea dist/osleepy_0.1.0~b4_all.deb
 bash packaging/install_deb.sh    # lo instala con apt (pide tu contraseña)
 ```
 
@@ -84,6 +97,11 @@ Detalles y otras opciones en [docs/INSTALACION.md](docs/INSTALACION.md).
 
 El ejecutable `OSleepy.exe` se genera automáticamente con GitHub Actions. Consulta
 [docs/WINDOWS.md](docs/WINDOWS.md) para descargarlo o construirlo tú.
+
+### Android 8.0+ (beta)
+
+Descarga `OSleepy-<versión>.apk` desde Releases e instálalo permitiendo «orígenes desconocidos».
+Detalles, permisos y limitaciones en [docs/ANDROID.md](docs/ANDROID.md).
 
 ## Uso rápido
 
@@ -101,6 +119,7 @@ Desde la terminal:
 osleepy              # abre la aplicación
 osleepy --dry-run    # modo simulación: no apaga ni suspende
 osleepy --lang en    # forzar el idioma (es | en)
+osleepy --no-update-check   # no buscar versiones nuevas al abrir
 osleepy --version
 ```
 
@@ -114,6 +133,8 @@ Guía completa: [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md).
 | [English README](README.en.md) | Resumen del proyecto en inglés |
 | [Instalación](docs/INSTALACION.md) | Requisitos, paquetes, instalación con `.deb` o desde el código y desinstalación |
 | [Windows](docs/WINDOWS.md) | Descargar o construir `OSleepy.exe` y avisos de SmartScreen |
+| [Android](docs/ANDROID.md) | Qué hace en el móvil, instalar el APK, permisos y limitaciones |
+| [Publicar una versión](docs/PUBLICAR_VERSION.md) | Números de versión, releases automáticas y clave de firma de Android |
 | [Solución de problemas](docs/SOLUCION_DE_PROBLEMAS.md) | Mensajes de error y avisos frecuentes con su causa y su solución |
 | [Documentación técnica](docs/DOCUMENTACION_TECNICA.md) | Arquitectura, módulos, interfaz, empaquetado y pruebas |
 | [Revisión de seguridad](docs/SEGURIDAD.md) | Alcance permitido, amenazas, controles y lista de verificación |
@@ -123,7 +144,7 @@ Guía completa: [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md).
 
 ## Seguridad: solo apaga o suspende
 
-- Lista blanca cerrada con **dos acciones**:
+- Lista blanca cerrada con **dos acciones** en escritorio:
 
   | | Linux | Windows |
   |---|---|---|
@@ -133,7 +154,10 @@ Guía completa: [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md).
 - Argumentos fijos y **sin shell**.
 - Lo que escribes solo se usa para calcular la hora y **nunca llega a la línea de comandos**.
 - No necesita `sudo`: en Linux, polkit permite apagar a la sesión de escritorio activa.
-- Sin red, sin archivos, sin dependencias de terceros en tiempo de ejecución.
+- En Android, solo pausa el audio y bloquea la pantalla (administrador de dispositivo con una única política).
+- Red: solo una consulta de lectura a las releases de este repositorio. Sin descargas automáticas
+  ni datos personales. Se desactiva con `--no-update-check`.
+- Sin archivos ni dependencias de terceros en tiempo de ejecución.
 - Las pruebas automáticas comprueban todo lo anterior en cada cambio.
 
 Más detalles en [docs/SEGURIDAD.md](docs/SEGURIDAD.md).
@@ -147,23 +171,29 @@ OSleepy/
 │   ├── actions.py      Las únicas acciones del sistema: apagar y suspender
 │   ├── i18n.py         Textos en español e inglés y detección del idioma
 │   ├── gui.py          Interfaz minimalista (Tkinter)
+│   ├── updates.py      Búsqueda de versiones nuevas en GitHub Releases
 │   └── images.py       Mascota e icono incrustados (generado)
+├── android/            App Android (Kotlin) y sus pruebas
 ├── tests/              Pruebas automáticas (unittest)
 ├── tools/              Dibujo de la mascota y generador de imágenes
 ├── assets/             Mascota en SVG/PNG y capturas
 ├── packaging/          Paquete .deb, lanzador, icono y entrada para Windows
-├── .github/            Build de Windows y plantillas de incidencias
+├── .github/            Workflow Build (.deb, .exe, .apk y releases) y plantillas
 └── docs/               Documentación
 ```
 
 ## Desarrollo
 
 ```bash
-python3 -m unittest -v           # 52 pruebas (las de interfaz se omiten sin pantalla)
+python3 -m unittest -v           # 72 pruebas (las de interfaz se omiten sin pantalla)
 python3 -m osleepy --dry-run     # ejecutar desde el código sin apagar
 python3 tools/render_assets.py   # regenerar la mascota y el icono (requiere python3-pil)
 bash packaging/build_deb.sh      # construir el .deb
+gradle -p android testDebugUnitTest assembleRelease   # pruebas y APK de Android (JDK 17 + SDK)
 ```
+
+Cada `push` ejecuta el workflow **Build** en GitHub, que prueba y compila las tres plataformas.
+Para publicar una versión, sigue [docs/PUBLICAR_VERSION.md](docs/PUBLICAR_VERSION.md).
 
 ## Estado y hoja de ruta
 
@@ -171,7 +201,8 @@ bash packaging/build_deb.sh      # construir el .deb
 |---|---|---|
 | 0.1.0b1 | Linux | Primera beta funcional |
 | 0.1.0b2 | Linux | Interfaz minimalista y mascota |
-| **0.1.0b3** | Linux | **Actual**: suspender, español/inglés, atajos, +5 min y aviso al frente |
+| 0.1.0b3 | Linux | Suspender, español/inglés, atajos, +5 min y aviso al frente |
+| **0.1.0b4** | Linux · Android | **Actual**: app Android (APK) y búsqueda de actualizaciones |
 | 0.2.0 | Windows | En curso: `.exe` generado, pendiente de pruebas en Windows real |
 
 Limitaciones actuales:

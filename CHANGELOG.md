@@ -32,7 +32,7 @@ En Debian la beta se escribe `0.1.0~b4`.
 - Botón **+5 min** para posponer durante la cuenta atrás.
 - En el último minuto la ventana pasa al frente y suena un aviso.
 - Lista blanca de acciones (`ALLOWED_ACTIONS`) y errores traducibles por código.
-- `README.en.md` y pruebas nuevas (52 en total).
+- `README.en.md` y pruebas nuevas (52 en total en esa versión).
 - `packaging/install_deb.sh`: instala el `.deb` desde una carpeta temporal legible y evita el
   aviso de apt «couldn't be accessed by user '_apt'».
 - Documentación ampliada: guía de uso, solución de problemas, guía de Windows, guía de

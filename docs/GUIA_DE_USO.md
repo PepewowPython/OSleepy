@@ -112,7 +112,22 @@ osleepy --dry-run
 El título y el pie de la ventana indican «simulación». Al llegar a cero se muestra el mensaje
 «Simulación: aquí se habría apagado el equipo.» (o «suspendido») y no se ejecuta ningún comando.
 
-## 9. Preguntas frecuentes
+## 9. Buscar actualizaciones
+
+- Al abrir, OSleepy comprueba en segundo plano si hay una versión más nueva publicada en GitHub.
+- Si la hay, arriba a la izquierda aparece **«Nueva versión X · descargar»**. Al pulsarlo se abre
+  la página de la release en el navegador, donde eliges qué descargar.
+- En el pie, **«buscar actualizaciones»** hace la comprobación a mano y te dice si tienes la
+  última versión o si no se pudo comprobar (por ejemplo, sin internet).
+- OSleepy **nunca descarga ni instala nada por su cuenta**.
+- Para no buscar al abrir: `osleepy --no-update-check`.
+
+## 10. En el móvil (Android)
+
+La app de Android es un temporizador de sueño: al terminar pausa la música y apaga la pantalla.
+Ver [ANDROID.md](ANDROID.md).
+
+## 11. Preguntas frecuentes
 
 **¿Funciona si cierro OSleepy?**
 No. En esta beta la cuenta atrás vive en la ventana. Puedes minimizarla, pero no cerrarla.

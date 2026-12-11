@@ -4,3 +4,12 @@ dist/
 build/
 *.egg-info/
 .venv/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+*.jks
+*.p12

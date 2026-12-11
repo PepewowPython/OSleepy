@@ -1,6 +1,12 @@
 # Hoja de ruta
 
-## 0.1.0b3 — Beta Linux (actual)
+## 0.1.0b4 — Linux y Android (actual)
+
+- App **Android** (APK): temporizador de sueño que pausa el audio y apaga la pantalla.
+- **Búsqueda de actualizaciones** en escritorio y Android a partir de GitHub Releases.
+- Workflow **Build** con `.deb`, `.exe` y `.apk`, y releases automáticas al publicar una etiqueta.
+
+## 0.1.0b3 — Beta Linux
 
 - Acción **Suspender** además de Apagar (Linux: `systemctl suspend`; Windows: `SetSuspendState`).
 - Interfaz en **español e inglés**, con detección del idioma del sistema, selector y `--lang`.
@@ -15,7 +21,7 @@
 ## 0.2.0 — Beta Windows (en curso)
 
 Ya añadido: acción `shutdown /s /t 0` en `actions.py` (con prueba), entrada para PyInstaller
-(`packaging/windows_entry.py`) y flujo de GitHub Actions (`.github/workflows/build-windows.yml`)
+(`packaging/windows_entry.py`) y flujo de GitHub Actions (`.github/workflows/build.yml`)
 que genera `OSleepy.exe`. Falta probarlo en Windows 10/11.
 
 Objetivo: misma funcionalidad y mismos límites de alcance en Windows 10/11.
@@ -36,6 +42,8 @@ Objetivo: misma funcionalidad y mismos límites de alcance en Windows 10/11.
   para que el apagado no dependa de tener la aplicación abierta.
 - Icono en la bandeja del sistema con la cuenta atrás.
 - Firma digital de los paquetes y publicación de sumas SHA-256.
-- Recordar el idioma elegido entre sesiones (requiere un archivo de configuración: revisar antes
+- Android: widget de inicio rápido y mosaico de ajustes rápidos.
+- Firma del APK con clave propia en todas las releases (ver PUBLICAR_VERSION.md).
+- Recordar el idioma elegido entre sesiones en escritorio (requiere un archivo de configuración: revisar antes
   en `SEGURIDAD.md`).
 - Más idiomas (portugués, francés…).

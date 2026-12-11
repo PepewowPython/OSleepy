@@ -10,7 +10,9 @@ aceptan** cambios que:
 - Añadan otras acciones del sistema (reiniciar, hibernar, cerrar sesión, ejecutar comandos…)
   o amplíen `ALLOWED_ACTIONS`.
 - Pasen texto del usuario a un comando, o usen `shell=True`, `os.system`, `eval` o `exec`.
-- Lean o escriban archivos, o usen la red.
+- Lean o escriban archivos, o usen la red más allá de la búsqueda de versiones de `updates.py`
+  (o `UpdateChecker.kt` en Android), o hagan que la app descargue o instale algo.
+- En Android, pidan permisos nuevos o amplíen las políticas de `device_admin.xml`.
 - Añadan dependencias de terceros en tiempo de ejecución.
 
 Sí son bienvenidos: mejoras de interfaz y accesibilidad, **nuevos idiomas**, soporte de plataformas,
@@ -41,7 +43,9 @@ python3 -m osleepy --dry-run
 - Python 3.10+, solo biblioteca estándar (más Tkinter).
 - Textos de la interfaz siempre a través de `i18n.py` (nunca texto fijo en `gui.py`).
 - Documentación en español; el resumen en inglés vive en `README.en.md`.
-- La lógica sin efectos va en `core.py`; lo que toca el sistema, solo en `actions.py`.
+- La lógica sin efectos va en `core.py`; lo que toca el sistema, solo en `actions.py`; la red, solo en `updates.py`.
+- Si cambias la lógica de tiempos, cámbiala igual en `android/.../Schedule.kt` (mismas reglas y códigos de error).
+- Para publicar una versión, sigue [docs/PUBLICAR_VERSION.md](docs/PUBLICAR_VERSION.md).
 - `osleepy/images.py` se genera: no lo edites a mano.
 
 ## Añadir un idioma

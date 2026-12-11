@@ -28,7 +28,7 @@ La contraseña se escribió mal. Vuelve a escribirla; mientras la escribes no se
 
 ### `E: Unsupported file ./dist/... given on commandline`
 
-Falta `./` o la ruta es incorrecta. Usa `sudo apt install ./dist/osleepy_0.1.0~b3_all.deb` o el
+Falta `./` o la ruta es incorrecta. Usa `sudo apt install ./dist/osleepy_0.1.0~b4_all.deb` o el
 script `packaging/install_deb.sh`.
 
 ### OSleepy no aparece en el menú de aplicaciones
@@ -104,6 +104,41 @@ formas** solo si lo descargaste de este repositorio. Ver [WINDOWS.md](WINDOWS.md
 
 Los ejecutables creados con PyInstaller a veces dan falsos positivos. Puedes construir el `.exe`
 tú mismo desde el código ([WINDOWS.md](WINDOWS.md)) y comprobarlo.
+
+## Actualizaciones
+
+### «no se pudo comprobar»
+
+Sin conexión a internet, GitHub no responde o se superó su límite de consultas (60 por hora desde
+la misma conexión). Vuelve a intentarlo más tarde o mira la página de Releases a mano.
+
+### No aparece el aviso de versión nueva
+
+El aviso solo aparece si hay una release publicada con un número mayor que el tuyo
+(`osleepy --version`). Si abriste con `--no-update-check`, no se busca al abrir.
+
+## Android
+
+### «La app no se ha instalado»
+
+- Ya hay instalada una versión firmada con otra clave: desinstálala y vuelve a instalar.
+- El APK está incompleto: descárgalo de nuevo.
+
+### El temporizador termina tarde
+
+Falta el permiso de **alarmas exactas**: toca el aviso «Para mayor precisión…» de la app. Excluye
+también OSleepy del ahorro de batería del fabricante.
+
+### La música no se pausa
+
+Algunas apps no respetan la orden de pausa de Android. Activa también «Apagar la pantalla».
+
+### No puedo desinstalar OSleepy
+
+Tiene activo el permiso de administrador: desactiva «Apagar la pantalla» en la app, o quítalo en
+**Ajustes → Seguridad → Apps de administración de dispositivos**.
+
+Más detalles en [ANDROID.md](ANDROID.md).
 
 ## ¿No está tu problema?
 

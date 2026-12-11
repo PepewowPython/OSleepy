@@ -1,6 +1,6 @@
 # Documentación técnica de OSleepy
 
-Versión: 0.1.0b3 (beta, Linux) · Licencia: MIT
+Versión: 0.1.0b4 (beta, Linux y Android) · Licencia: MIT
 
 ## 1. Objetivo
 
@@ -14,17 +14,24 @@ ejecución de comandos ni configuración avanzada.
 OSleepy/
 ├── osleepy/
 │   ├── __init__.py     Versión de la aplicación
-│   ├── __main__.py     Punto de entrada (argumentos, --dry-run, --version)
+│   ├── __main__.py     Punto de entrada (--dry-run, --lang, --no-update-check, --version)
 │   ├── core.py         Lógica pura: interpretar horas, estado del temporizador
 │   ├── actions.py      Únicas acciones del sistema: apagar y suspender (lista blanca)
 │   ├── i18n.py         Textos en español e inglés y detección del idioma
 │   ├── gui.py          Interfaz gráfica minimalista con Tkinter
+│   ├── updates.py      Búsqueda de versiones nuevas en GitHub Releases (única red)
 │   └── images.py       Mascota e icono en PNG/base64 (generado, no editar)
 ├── tests/
 │   ├── test_core.py        Pruebas de lógica de tiempo y límites
 │   ├── test_actions.py     Pruebas del comando de apagado (con dobles de prueba)
+│   ├── test_i18n.py        Traducciones y detección del idioma
+│   ├── test_updates.py     Versiones, selección de release, URL segura y red simulada
+│   ├── test_versions.py    Misma versión en escritorio, pyproject, Android y CHANGELOG
 │   ├── test_security.py    Revisión automática de seguridad (ver SEGURIDAD.md)
 │   └── test_gui.py         Flujo de la interfaz (se omite si no hay pantalla)
+├── android/                App Android en Kotlin (ver docs/ANDROID.md)
+│   ├── app/build.gradle.kts    Versión, SDK y firma
+│   └── app/src/                Código, recursos y pruebas unitarias
 ├── packaging/
 │   ├── osleepy.sh          Lanzador instalado en /usr/bin/osleepy
 │   ├── osleepy.desktop     Entrada del menú de aplicaciones
@@ -35,9 +42,9 @@ OSleepy/
 │   └── windows_entry.py    Entrada de PyInstaller para OSleepy.exe
 ├── tools/
 │   ├── mascot_shapes.py    Dibujo vectorial de la mascota (fuente única)
-│   └── render_assets.py    Genera SVG, PNG, icono y osleepy/images.py
+│   └── render_assets.py    Genera SVG, PNG, iconos, osleepy/images.py y recursos de Android
 ├── assets/                 Mascota (SVG/PNG) y captura de la interfaz
-├── .github/workflows/      Construcción de OSleepy.exe en Windows
+├── .github/workflows/      build.yml: pruebas, .deb, .exe, .apk y releases
 ├── docs/                   Documentación
 ├── pyproject.toml          Metadatos Python (instalación con pip, opcional)
 └── README.md
@@ -52,7 +59,21 @@ Tres capas con responsabilidades separadas:
 | Lógica | `core.py` | solo la biblioteca estándar | ninguno |
 | Acción | `actions.py` | `subprocess`, `shutil`, `ctypes` (solo Windows) | apaga o suspende |
 | Textos | `i18n.py` | `locale`, `os` | ninguno (solo lee variables de idioma) |
-| Interfaz | `gui.py` | `tkinter`, `core`, `actions`, `i18n` | ventana y temporizador de la UI |
+| Red | `updates.py` | `urllib`, `json`, `webbrowser` | consulta de releases y apertura de su página |
+| Interfaz | `gui.py` | `tkinter`, `core`, `actions`, `i18n`, `updates` | ventana y temporizador de la UI |
+
+### API de `updates.py`
+
+| Función | Uso |
+|---|---|
+| `parse_version(texto)` | `"0.1.0b4"` → tupla comparable (alfa < beta < rc < final) |
+| `fetch_releases()` | GET a la URL fija; lanza `UpdateError` ante errores de red o respuesta inválida |
+| `select_update(releases, actual)` | Release más nueva (no borrador) si es mayor que la actual |
+| `safe_release_url(url)` | Devuelve la URL solo si es una página de releases de este repositorio |
+| `open_release_page(url)` | Abre la página en el navegador, previa validación |
+
+La interfaz lanza la consulta en un hilo aparte y recoge el resultado en su bucle de 250 ms,
+porque Tk no admite llamadas desde otros hilos.
 
 ### API de `actions.py`
 
@@ -153,13 +174,14 @@ completo, su código a `SUPPORTED` y su etiqueta a `LANGUAGE_NAMES`.
 ## 7. Interfaz de línea de comandos
 
 ```
-osleepy [--dry-run] [--version] [-h]
+osleepy [--dry-run] [--lang es|en] [--no-update-check] [--version] [-h]
 ```
 
 | Opción | Descripción |
 |---|---|
 | `--dry-run` | Simula la acción: no apaga ni suspende |
 | `--lang es\|en` | Idioma de la interfaz (por defecto, el del sistema) |
+| `--no-update-check` | No buscar versiones nuevas al abrir (el enlace manual sigue disponible) |
 | `--version` | Muestra la versión |
 | `-h` | Ayuda |
 
@@ -167,8 +189,8 @@ osleepy [--dry-run] [--version] [-h]
 
 `packaging/build_deb.sh`:
 
-1. Lee la versión de `osleepy/__init__.py` (p. ej. `0.1.0b3`) y la convierte a
-   versión Debian (`0.1.0~b3`, para que la beta sea anterior a la 0.1.0 final).
+1. Lee la versión de `osleepy/__init__.py` (p. ej. `0.1.0b4`) y la convierte a
+   versión Debian (`0.1.0~b4`, para que la beta sea anterior a la 0.1.0 final).
 2. Copia el paquete Python a `/usr/lib/osleepy/osleepy/`.
 3. Instala el lanzador en `/usr/bin/osleepy`, el `.desktop`, el icono en
    `/usr/share/icons/hicolor/256x256/apps/` y la documentación en
@@ -189,8 +211,13 @@ python3 -m unittest tests.test_core -v
 | `test_core.py` | Formatos, cambio al día siguiente, límites, cancelación, posponer y códigos de error |
 | `test_actions.py` | Comandos exactos de apagar y suspender, `shell=False`, API de Windows sin procesos, lista blanca, errores |
 | `test_i18n.py` | Mismas claves y marcadores en cada idioma, textos de cada error y acción, detección del idioma |
-| `test_gui.py` | Programar, cancelar, modo hora, suspender, +5 min, atajos, cambio de idioma, errores y `--dry-run` |
-| `test_security.py` | Sin `shell=True`, `eval`, `exec`, red ni `pickle`; `subprocess` y `ctypes` solo en `actions.py`; lista blanca |
+| `test_updates.py` | Orden de versiones, release más nueva, borradores, URLs ajenas, GET sin datos, errores y límite de tamaño |
+| `test_versions.py` | Misma versión en `__init__.py`, `pyproject.toml`, Android y `CHANGELOG.md` |
+| `test_gui.py` | Programar, cancelar, modo hora, suspender, +5 min, atajos, idioma, errores, `--dry-run` y aviso de versión nueva |
+| `test_security.py` | Sin `shell=True`, `eval`, `exec` ni `pickle`; `subprocess` y `ctypes` solo en `actions.py`; red solo en `updates.py` y solo hacia este repositorio; lista blanca |
+
+Android (`gradle -p android testDebugUnitTest`): `ScheduleTest` (formatos, límites y códigos de
+error iguales a escritorio) y `UpdateCheckerTest` (orden de versiones, selección y URLs).
 
 Pruebas no automatizadas: el apagado y la suspensión reales.
 Se recomienda probarlas en una máquina virtual antes de usarlas en un equipo real.
@@ -201,3 +228,29 @@ Se recomienda probarlas en una máquina virtual antes de usarlas en un equipo re
 - No hay persistencia: al reiniciar se pierde lo programado, y el idioma elegido no se guarda.
 - La hora se calcula con el reloj local; un cambio manual de hora puede alterar el momento previsto.
 - Idiomas disponibles: español e inglés.
+
+## 11. App Android
+
+Proyecto Kotlin sin dependencias externas (solo el SDK de Android), en `android/`.
+Detalles de uso, permisos y estructura en [ANDROID.md](ANDROID.md).
+
+| Pieza | Cómo funciona |
+|---|---|
+| Programación | `SleepScheduler` guarda el estado y arma `AlarmManager.setExactAndAllowWhileIdle` (o la versión inexacta si falta el permiso de alarmas exactas) |
+| Cuenta atrás | En la app, refresco cada 500 ms; en la notificación, cronómetro del sistema en cuenta atrás (`setChronometerCountDown`), sin servicio en segundo plano |
+| Fin del temporizador | `SleepReceiver` ejecuta `SleepActions` (pausa de audio y `lockNow`) y publica «Buenas noches» |
+| Idioma | `Lang` envuelve el contexto con el idioma guardado (`attachBaseContext`) |
+| Versión | `versionName` igual a la de escritorio; `versionCode` aumenta en cada release |
+
+## 12. Integración continua y releases
+
+`.github/workflows/build.yml` se ejecuta en cada `push`, *pull request* o a mano:
+
+| Trabajo | Sistema | Resultado |
+|---|---|---|
+| `linux` | Ubuntu | Pruebas Python y `osleepy_<versión>_all.deb` |
+| `windows` | Windows | Pruebas Python y `OSleepy.exe` (PyInstaller) |
+| `android` | Ubuntu + JDK 17 + Gradle 8.11 | Pruebas unitarias y `OSleepy-<versión>.apk` |
+| `release` | Ubuntu | Solo con etiquetas `v*`: crea la release (pre-release) con los tres archivos y las notas del CHANGELOG |
+
+Proceso completo en [PUBLICAR_VERSION.md](PUBLICAR_VERSION.md).
