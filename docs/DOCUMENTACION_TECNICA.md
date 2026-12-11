@@ -28,7 +28,10 @@ OSleepy/
 │   ├── osleepy.sh          Lanzador instalado en /usr/bin/osleepy
 │   ├── osleepy.desktop     Entrada del menú de aplicaciones
 │   ├── debian/control      Metadatos del paquete .deb
-│   └── build_deb.sh        Construye dist/*.deb
+│   ├── build_deb.sh        Construye dist/*.deb
+│   ├── install_deb.sh      Instala el .deb sin el aviso de _apt
+│   ├── osleepy.png         Icono (generado)
+│   └── windows_entry.py    Entrada de PyInstaller para OSleepy.exe
 ├── tools/
 │   ├── mascot_shapes.py    Dibujo vectorial de la mascota (fuente única)
 │   └── render_assets.py    Genera SVG, PNG, icono y osleepy/images.py

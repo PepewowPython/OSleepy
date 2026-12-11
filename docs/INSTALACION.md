@@ -33,10 +33,17 @@ sudo apt install dpkg-dev git
 ## 3. Opción A — Paquete .deb (recomendada)
 
 ```bash
-bash packaging/build_deb.sh                       # genera dist/osleepy_0.1.0~b2_all.deb
-sudo apt install ./dist/osleepy_0.1.0~b2_all.deb  # instala dependencias y la app
-osleepy                                           # o búscala en el menú de aplicaciones
+bash packaging/build_deb.sh      # genera dist/osleepy_0.1.0~b2_all.deb
+bash packaging/install_deb.sh    # instala la app y sus dependencias (pide tu contraseña)
+osleepy                          # o búscala en el menú de aplicaciones
 ```
+
+`install_deb.sh` copia el paquete a una carpeta temporal antes de instalarlo. Si usas
+`sudo apt install ./dist/...deb` directamente desde tu carpeta personal, la instalación
+funciona igual, pero apt muestra el aviso «couldn't be accessed by user '_apt'»
+(ver [SOLUCION_DE_PROBLEMAS.md](SOLUCION_DE_PROBLEMAS.md)).
+
+Para actualizar a una versión nueva, repite los dos primeros comandos: apt sustituye la anterior.
 
 Desinstalar:
 
@@ -62,6 +69,6 @@ el mensaje correspondiente. **No** se debe ejecutar OSleepy con `sudo`.
 ## 6. Comprobar que todo funciona
 
 ```bash
-python3 -m unittest                       # 28 pruebas automáticas
+python3 -m unittest                       # 28 pruebas automáticas (las de interfaz necesitan pantalla)
 python3 -m osleepy --dry-run             # prueba manual sin apagar
 ```
