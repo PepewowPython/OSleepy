@@ -28,7 +28,7 @@ La contraseña se escribió mal. Vuelve a escribirla; mientras la escribes no se
 
 ### `E: Unsupported file ./dist/... given on commandline`
 
-Falta `./` o la ruta es incorrecta. Usa `sudo apt install ./dist/osleepy_0.1.0~b2_all.deb` o el
+Falta `./` o la ruta es incorrecta. Usa `sudo apt install ./dist/osleepy_0.1.0~b3_all.deb` o el
 script `packaging/install_deb.sh`.
 
 ### OSleepy no aparece en el menú de aplicaciones
@@ -54,20 +54,37 @@ OSleepy necesita un escritorio. No funciona en sesiones sin pantalla.
 
 ## Al llegar la hora
 
-### `systemctl poweroff falló (código 1). Comprueba que tu sesión esté activa.`
+### `El sistema rechazó la acción (código 1). Comprueba que tu sesión esté activa.`
 
-polkit no ha autorizado el apagado. Suele pasar si:
+polkit no ha autorizado el apagado o la suspensión. Suele pasar si:
 
 - Hay **otros usuarios con sesión iniciada** en el equipo. polkit pide entonces contraseña de administrador.
 - La sesión no es local ni está activa (escritorio remoto, pantalla bloqueada por otro usuario…).
 
-Prueba a ejecutar `systemctl poweroff` en una terminal: si te pide contraseña, el problema es de
-la configuración de polkit del sistema, no de OSleepy.
+Prueba a ejecutar `systemctl poweroff` (o `systemctl suspend`) en una terminal: si te pide
+contraseña, el problema es de la configuración de polkit del sistema, no de OSleepy.
+
+### No se suspende, o el equipo se despierta enseguida
+
+- Prueba `systemctl suspend` en una terminal. Si tampoco funciona, es un problema del equipo
+  o del controlador (BIOS/UEFI, tarjeta gráfica), no de OSleepy.
+- Algunos dispositivos USB (ratones, teclados inalámbricos) despiertan el equipo al instante.
+- En Windows, si hiberna en lugar de suspender, ver [WINDOWS.md](WINDOWS.md).
+
+### `Windows no pudo suspender el equipo.`
+
+Windows rechazó la suspensión, por ejemplo porque el equipo no la admite o una directiva la
+bloquea. Comprueba con **Inicio → Encendido → Suspender** que funciona a mano.
 
 ### `No se encontró 'systemctl'. OSleepy necesita systemd.`
 
 Tu distribución no usa systemd. Esta beta solo es compatible con sistemas basados en systemd
 (Ubuntu, Debian y derivadas).
+
+### La interfaz sale en otro idioma
+
+OSleepy usa el idioma del sistema y, si no es español ni inglés, inglés. Cámbialo con **ES · EN**
+o ábrelo con `osleepy --lang es`.
 
 ### El equipo no se apagó
 

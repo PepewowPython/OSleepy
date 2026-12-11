@@ -27,7 +27,8 @@ class GuiTests(unittest.TestCase):
         self.root.withdraw()
         self.clock = FakeClock(datetime(2026, 1, 10, 20, 0, 0))
         self.calls = []
-        self.app = gui.OSleepyApp(self.root, clock=self.clock, power_off=lambda: self.calls.append(1))
+        self.app = gui.OSleepyApp(self.root, clock=self.clock, language="es",
+                                  perform=lambda action: self.calls.append(action))
 
     def tearDown(self):
         self.app.close()
@@ -42,9 +43,9 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(self.calls, [])
         self.clock.now += timedelta(seconds=1)
         self.app._tick()
-        self.assertEqual(self.calls, [1])
+        self.assertEqual(self.calls, ["poweroff"])
         self.app._tick()
-        self.assertEqual(self.calls, [1])
+        self.assertEqual(self.calls, ["poweroff"])
         self.assertEqual(self.app._view, "setup")
 
     def test_cancel_prevents_power_off(self):
@@ -71,14 +72,60 @@ class GuiTests(unittest.TestCase):
         self.app.close()
         self.root = tk.Tk()
         self.root.withdraw()
-        app = self.app = gui.OSleepyApp(self.root, dry_run=True, clock=self.clock,
-                             power_off=lambda: self.calls.append(1))
+        app = self.app = gui.OSleepyApp(self.root, dry_run=True, clock=self.clock, language="es",
+                                        perform=lambda action: self.calls.append(action))
         app._values["duration"].set("1")
         app.schedule()
         self.clock.now += timedelta(minutes=2)
         app._tick()
         self.assertEqual(self.calls, [])
         self.assertIn("Simulación", app.notice.cget("text"))
+
+    def test_suspend_action(self):
+        self.app.action.select("suspend")
+        self.assertEqual(self.app.schedule_btn.cget("text"), "Programar suspensión")
+        self.app._values["duration"].set("10")
+        self.app.schedule()
+        self.assertIn("se suspenderá a las 20:10", self.app.info.cget("text"))
+        self.clock.now += timedelta(minutes=10)
+        self.app._tick()
+        self.assertEqual(self.calls, ["suspend"])
+        self.assertIn("se suspendió", self.app.notice.cget("text"))
+
+    def test_snooze_adds_five_minutes(self):
+        self.app._values["duration"].set("1")
+        self.app.schedule()
+        self.app.postpone()
+        self.assertEqual(self.app.timer.remaining(self.clock.now), timedelta(minutes=6))
+
+    def test_preset_sets_duration(self):
+        self.app.mode.select("clock")
+        self.app._use_preset("2h")
+        self.assertEqual(self.app.mode.value, "duration")
+        self.app.schedule()
+        self.assertEqual(self.app.timer.remaining(self.clock.now), timedelta(hours=2))
+
+    def test_switch_language(self):
+        self.app.set_language("en")
+        self.assertEqual(self.app.schedule_btn.cget("text"), "Schedule shutdown")
+        self.app._values["duration"].set("abc")
+        self.app.schedule()
+        self.assertIn("Invalid duration", self.app.notice.cget("text"))
+        self.app.set_language("es")
+        self.assertEqual(self.app.cancel_btn.cget("text"), "Cancelar")
+
+    def test_action_error_is_shown_translated(self):
+        from osleepy import actions
+
+        def failing(action):
+            raise actions.ActionError("command_failed", code=1)
+
+        self.app._perform = failing
+        self.app._values["duration"].set("1")
+        self.app.schedule()
+        self.clock.now += timedelta(minutes=1)
+        self.app._tick()
+        self.assertIn("código 1", self.app.notice.cget("text"))
 
 
 if __name__ == "__main__":

@@ -6,9 +6,10 @@ Architecture: all
 Depends: python3 (>= 3.10), python3-tk, systemd
 Maintainer: OSleepy Developers <noreply@osleepy.invalid>
 Homepage: https://github.com/PepewowPython/OSleepy
-Description: Temporizador para programar el apagado del equipo (beta)
- OSleepy permite programar el apagado de un equipo Linux Debian/Ubuntu
- dentro de un tiempo concreto o a una hora determinada.
+Description: Timer to schedule shutdown or sleep (beta)
+ OSleepy schedules a Debian/Ubuntu computer to shut down or go to sleep
+ after a given time or at a given time of day. Interface in English and
+ Spanish.
  .
- Su única acción del sistema es ejecutar "systemctl poweroff".
- Versión beta: ver la documentación incluida en /usr/share/doc/osleepy.
+ Its only system actions are "systemctl poweroff" and "systemctl suspend".
+ Beta version: see the documentation in /usr/share/doc/osleepy.

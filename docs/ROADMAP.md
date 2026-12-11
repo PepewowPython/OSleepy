@@ -1,6 +1,12 @@
 # Hoja de ruta
 
-## 0.1.0b2 — Beta Linux (actual)
+## 0.1.0b3 — Beta Linux (actual)
+
+- Acción **Suspender** además de Apagar (Linux: `systemctl suspend`; Windows: `SetSuspendState`).
+- Interfaz en **español e inglés**, con detección del idioma del sistema, selector y `--lang`.
+- Atajos `15m` · `30m` · `1h` · `2h`, botón **+5 min** y ventana al frente con aviso en el último minuto.
+
+## 0.1.0b2 — Beta Linux
 
 - Apagado en X minutos o a una hora HH:MM, con cancelación y cuenta atrás.
 - Modo `--dry-run` para pruebas.
@@ -30,4 +36,6 @@ Objetivo: misma funcionalidad y mismos límites de alcance en Windows 10/11.
   para que el apagado no dependa de tener la aplicación abierta.
 - Icono en la bandeja del sistema con la cuenta atrás.
 - Firma digital de los paquetes y publicación de sumas SHA-256.
-- Traducción a otros idiomas.
+- Recordar el idioma elegido entre sesiones (requiere un archivo de configuración: revisar antes
+  en `SEGURIDAD.md`).
+- Más idiomas (portugués, francés…).

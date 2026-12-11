@@ -1,12 +1,12 @@
 # Documentación técnica de OSleepy
 
-Versión: 0.1.0b2 (beta, Linux) · Licencia: MIT
+Versión: 0.1.0b3 (beta, Linux) · Licencia: MIT
 
 ## 1. Objetivo
 
-Permitir programar el apagado del equipo, con una interfaz mínima y un alcance
-deliberadamente reducido: **solo apagar**. No hay reinicio, suspensión, ejecución de
-comandos ni configuración avanzada.
+Permitir programar el apagado o la suspensión del equipo, con una interfaz mínima y un
+alcance deliberadamente reducido: **solo apagar o suspender**. No hay reinicio, hibernación,
+ejecución de comandos ni configuración avanzada.
 
 ## 2. Estructura del proyecto
 
@@ -16,7 +16,8 @@ OSleepy/
 │   ├── __init__.py     Versión de la aplicación
 │   ├── __main__.py     Punto de entrada (argumentos, --dry-run, --version)
 │   ├── core.py         Lógica pura: interpretar horas, estado del temporizador
-│   ├── actions.py      Única acción del sistema: systemctl poweroff
+│   ├── actions.py      Únicas acciones del sistema: apagar y suspender (lista blanca)
+│   ├── i18n.py         Textos en español e inglés y detección del idioma
 │   ├── gui.py          Interfaz gráfica minimalista con Tkinter
 │   └── images.py       Mascota e icono en PNG/base64 (generado, no editar)
 ├── tests/
@@ -49,8 +50,29 @@ Tres capas con responsabilidades separadas:
 | Capa | Módulo | Depende de | Efectos secundarios |
 |---|---|---|---|
 | Lógica | `core.py` | solo la biblioteca estándar | ninguno |
-| Acción | `actions.py` | `subprocess`, `shutil` | ejecuta `systemctl poweroff` |
-| Interfaz | `gui.py` | `tkinter`, `core`, `actions` | ventana y temporizador de la UI |
+| Acción | `actions.py` | `subprocess`, `shutil`, `ctypes` (solo Windows) | apaga o suspende |
+| Textos | `i18n.py` | `locale`, `os` | ninguno (solo lee variables de idioma) |
+| Interfaz | `gui.py` | `tkinter`, `core`, `actions`, `i18n` | ventana y temporizador de la UI |
+
+### API de `actions.py`
+
+| Función | Uso |
+|---|---|
+| `ALLOWED_ACTIONS` | `("poweroff", "suspend")`: lista blanca cerrada |
+| `perform(action)` | Valida la acción y la ejecuta; lanza `ActionError(code, **params)` si falla |
+| `build_command(action)` | Devuelve la lista exacta de argumentos (para pruebas y auditoría) |
+| `power_off()`, `suspend()` | Atajos de `perform` |
+
+| Acción | Linux | Windows |
+|---|---|---|
+| `poweroff` | `systemctl poweroff` | `shutdown.exe /s /t 0` |
+| `suspend` | `systemctl suspend` | `powrprof.SetSuspendState(False, True, False)` vía `ctypes` |
+
+### Errores traducibles
+
+`core.ScheduleError` y `actions.ActionError` llevan un `code` (por ejemplo `too_soon` o
+`command_failed`) en lugar de un texto. La interfaz lo traduce con la clave `error.<code>` de
+`i18n.py`. Así la lógica no depende del idioma.
 
 `core.py` no conoce el sistema operativo, así que se prueba sin tocar el equipo.
 `actions.py` recibe su ejecutor (`runner`) y su búsqueda de ejecutables (`which`)
@@ -73,8 +95,16 @@ Dos vistas: **programación** (selector "Dentro de / A las", campo grande y bot�
 "Programar apagado") y **cuenta atrás** (tiempo restante, barra de progreso, hora prevista
 y "Cancelar"). Los errores se muestran en línea, sin ventanas emergentes.
 
+Vista de programación, de arriba abajo: selector de idioma (**ES · EN**), mascota, selector de
+acción (**Apagar / Suspender**), selector de modo (**Dentro de / A las**), campo de texto, atajos
+(`15m`, `30m`, `1h`, `2h`) y botón principal.
+
+Vista de cuenta atrás: tiempo restante, barra de progreso, hora prevista y botones **+5 min** y
+**Cancelar**. Al entrar en el último minuto, la ventana se trae al frente
+(`deiconify` + `lift`) y suena la campana del sistema (`bell`) una sola vez.
+
 La mascota es un gatito gris de ojos verdes con pecho y patas blancas. Está despierta
-sin apagado programado y **se duerme** (ojos cerrados y "z z") mientras espera.
+sin nada programado y **se duerme** (ojos cerrados y "z z") mientras espera.
 
 El dibujo vive en `tools/mascot_shapes.py` como figuras simples (óvalos, polígonos y
 líneas). `tools/render_assets.py` (requiere Pillow) lo convierte en PNG suavizado y lo
@@ -86,15 +116,26 @@ las formas dibujadas en su lienzo). Para cambiar la mascota:
 python3 tools/render_assets.py
 ```
 
+### Idiomas
+
+`i18n.py` contiene un diccionario por idioma con las mismas claves (una prueba lo comprueba).
+`detect_language()` mira, en orden, `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` y `LANG`, y si no hay
+ninguna, `locale.getlocale()` (que en Windows puede devolver nombres como `Spanish_Spain`).
+Si el idioma no está soportado, usa inglés. Para añadir un idioma: añade su diccionario
+completo, su código a `SUPPORTED` y su etiqueta a `LANGUAGE_NAMES`.
+
 ## 5. Flujo de funcionamiento
 
-1. El usuario elige **"Dentro de"** (duración) o **"A las"** (hora HH:MM) y pulsa **Programar**.
+1. El usuario elige la acción (**Apagar** / **Suspender**) y el modo (**Dentro de** / **A las**),
+   escribe el valor (o usa un atajo) y pulsa el botón de programar.
 2. `core.parse_duration` / `core.parse_clock` calculan la fecha/hora objetivo.
 3. `ShutdownTimer.schedule` valida el intervalo (mínimo 10 s, máximo 24 h) y lo guarda.
-4. Cada 500 ms la interfaz consulta `is_due`. Durante el último minuto muestra un aviso en rojo.
+4. Cada 250 ms la interfaz consulta `is_due`. En el último minuto trae la ventana al frente,
+   suena una vez y lo muestra todo en rojo. **+5 min** llama a `ShutdownTimer.postpone`.
 5. Al llegar la hora:
-   - Modo normal: `actions.power_off()` ejecuta `systemctl poweroff`.
+   - Modo normal: `actions.perform(acción)`.
    - Modo `--dry-run`: solo muestra un mensaje.
+   - Tras una suspensión, al despertar se ve «El equipo se suspendió a las HH:MM».
 6. Si ocurre un error, se muestra en la propia ventana y no se reintenta.
 
 ## 6. Reglas de negocio
@@ -105,8 +146,9 @@ python3 tools/render_assets.py
 | Antelación máxima | 24 horas |
 | Formatos de duración | `90`, `45m`, `1h`, `1h30m`, `1h 30m` (hasta 99 h y 9999 min) |
 | Formato de hora | `HH:MM` en 24 h; si ya pasó, se toma el día siguiente |
-| Apagados simultáneos | Uno. Programar de nuevo sustituye al anterior |
-| Cierre con apagado activo | Pide confirmación; si se confirma, el apagado se cancela |
+| Acciones simultáneas | Una. Programar de nuevo sustituye a la anterior |
+| Posponer | +5 min por pulsación, sin superar 24 h desde ahora |
+| Cierre con algo programado | Pide confirmación; si se confirma, la acción se cancela |
 
 ## 7. Interfaz de línea de comandos
 
@@ -116,7 +158,8 @@ osleepy [--dry-run] [--version] [-h]
 
 | Opción | Descripción |
 |---|---|
-| `--dry-run` | Simula el apagado: no ejecuta `systemctl` |
+| `--dry-run` | Simula la acción: no apaga ni suspende |
+| `--lang es\|en` | Idioma de la interfaz (por defecto, el del sistema) |
 | `--version` | Muestra la versión |
 | `-h` | Ayuda |
 
@@ -124,8 +167,8 @@ osleepy [--dry-run] [--version] [-h]
 
 `packaging/build_deb.sh`:
 
-1. Lee la versión de `osleepy/__init__.py` (p. ej. `0.1.0b2`) y la convierte a
-   versión Debian (`0.1.0~b2`, para que la beta sea anterior a la 0.1.0 final).
+1. Lee la versión de `osleepy/__init__.py` (p. ej. `0.1.0b3`) y la convierte a
+   versión Debian (`0.1.0~b3`, para que la beta sea anterior a la 0.1.0 final).
 2. Copia el paquete Python a `/usr/lib/osleepy/osleepy/`.
 3. Instala el lanzador en `/usr/bin/osleepy`, el `.desktop`, el icono en
    `/usr/share/icons/hicolor/256x256/apps/` y la documentación en
@@ -143,17 +186,18 @@ python3 -m unittest tests.test_core -v
 
 | Archivo | Qué cubre |
 |---|---|
-| `test_core.py` | Formatos válidos e inválidos, cambio al día siguiente, límites, cancelación, sustitución |
-| `test_actions.py` | Comando exacto, `shell=False`, errores de `systemctl`, tiempo de espera |
-| `test_gui.py` | Programar, cancelar, modo hora, errores en línea y `--dry-run` sin apagar |
-| `test_security.py` | Ausencia de `shell=True`, `eval`, `exec`, red, `pickle`; `subprocess` solo en `actions.py` |
+| `test_core.py` | Formatos, cambio al día siguiente, límites, cancelación, posponer y códigos de error |
+| `test_actions.py` | Comandos exactos de apagar y suspender, `shell=False`, API de Windows sin procesos, lista blanca, errores |
+| `test_i18n.py` | Mismas claves y marcadores en cada idioma, textos de cada error y acción, detección del idioma |
+| `test_gui.py` | Programar, cancelar, modo hora, suspender, +5 min, atajos, cambio de idioma, errores y `--dry-run` |
+| `test_security.py` | Sin `shell=True`, `eval`, `exec`, red ni `pickle`; `subprocess` y `ctypes` solo en `actions.py`; lista blanca |
 
-Prueba no automatizada: el apagado real.
+Pruebas no automatizadas: el apagado y la suspensión reales.
 Se recomienda probarlas en una máquina virtual antes de usarlas en un equipo real.
 
 ## 10. Limitaciones técnicas
 
-- El temporizador vive en el proceso de la interfaz: si se cierra, el apagado no ocurre.
-- No hay persistencia: al reiniciar, el apagado programado se pierde.
+- El temporizador vive en el proceso de la interfaz: si se cierra, la acción no ocurre.
+- No hay persistencia: al reiniciar se pierde lo programado, y el idioma elegido no se guarda.
 - La hora se calcula con el reloj local; un cambio manual de hora puede alterar el momento previsto.
-- Sin localización: los textos están en español.
+- Idiomas disponibles: español e inglés.

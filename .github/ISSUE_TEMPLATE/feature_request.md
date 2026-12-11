@@ -5,8 +5,8 @@ title: "[Mejora] "
 labels: enhancement
 ---
 
-> OSleepy solo programa apagados. Las propuestas que añaden otras acciones del sistema
-> (reiniciar, suspender, ejecutar comandos…) no se aceptarán. Ver CONTRIBUTING.md.
+> OSleepy solo programa apagados y suspensiones. Las propuestas que añaden otras acciones del
+> sistema (reiniciar, hibernar, ejecutar comandos…) no se aceptarán. Ver CONTRIBUTING.md.
 
 **Qué problema resuelve**
 

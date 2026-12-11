@@ -23,6 +23,17 @@ class SecurityReviewTests(unittest.TestCase):
                 with self.subTest(file=path.name):
                     self.assertNotIn("subprocess", text)
 
+    def test_only_actions_module_uses_ctypes(self):
+        for path in PKG.glob("*.py"):
+            if path.name != "actions.py":
+                with self.subTest(file=path.name):
+                    self.assertNotIn("ctypes", path.read_text(encoding="utf-8"))
+
+    def test_actions_whitelist(self):
+        from osleepy import actions
+        self.assertEqual(actions.ALLOWED_ACTIONS, ("poweroff", "suspend"))
+        self.assertEqual(set(actions.LINUX_ARGS), set(actions.ALLOWED_ACTIONS))
+
     def test_actions_module_has_single_command(self):
         text = (PKG / "actions.py").read_text(encoding="utf-8")
         self.assertEqual(text.count("runner("), 1)

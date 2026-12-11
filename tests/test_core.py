@@ -97,6 +97,51 @@ class ShutdownTimerTests(unittest.TestCase):
         self.assertEqual(self.timer.remaining(self.now), timedelta(minutes=50))
 
 
+class PostponeTests(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime(2026, 1, 10, 20, 0, 0)
+        self.timer = core.ShutdownTimer()
+
+    def test_postpone_adds_time(self):
+        self.timer.schedule(self.now + timedelta(minutes=10), self.now)
+        self.timer.postpone(timedelta(minutes=5), self.now)
+        self.assertEqual(self.timer.remaining(self.now), timedelta(minutes=15))
+
+    def test_postpone_when_overdue_counts_from_now(self):
+        self.timer.schedule(self.now + timedelta(minutes=1), self.now)
+        later = self.now + timedelta(minutes=3)
+        self.timer.postpone(timedelta(minutes=5), later)
+        self.assertEqual(self.timer.remaining(later), timedelta(minutes=5))
+
+    def test_postpone_respects_max(self):
+        self.timer.schedule(self.now + timedelta(hours=23, minutes=58), self.now)
+        with self.assertRaises(core.ScheduleError) as ctx:
+            self.timer.postpone(timedelta(minutes=5), self.now)
+        self.assertEqual(ctx.exception.code, "too_far")
+
+    def test_postpone_without_schedule(self):
+        with self.assertRaises(core.ScheduleError) as ctx:
+            self.timer.postpone(timedelta(minutes=5), self.now)
+        self.assertEqual(ctx.exception.code, "not_active")
+
+
+class ErrorCodeTests(unittest.TestCase):
+    def test_codes(self):
+        now = datetime(2026, 1, 10, 20, 0)
+        cases = [
+            (lambda: core.parse_duration("x"), "bad_duration"),
+            (lambda: core.parse_duration("0"), "too_soon"),
+            (lambda: core.parse_duration("25h"), "too_far"),
+            (lambda: core.parse_clock("x", now), "bad_clock"),
+            (lambda: core.parse_clock("25:00", now), "clock_range"),
+        ]
+        for func, code in cases:
+            with self.subTest(code=code):
+                with self.assertRaises(core.ScheduleError) as ctx:
+                    func()
+                self.assertEqual(ctx.exception.code, code)
+
+
 class FormatTests(unittest.TestCase):
     def test_format_remaining(self):
         self.assertEqual(core.format_remaining(timedelta(hours=1, minutes=2, seconds=3)), "01:02:03")

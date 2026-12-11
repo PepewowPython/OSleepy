@@ -3,18 +3,20 @@
 <h1 align="center">OSleepy</h1>
 
 <p align="center">
-  Temporizador minimalista para <b>programar el apagado de tu equipo</b>.<br>
-  Su mascota, un gatito gris, se duerme mientras espera la hora del apagado.
+  Temporizador minimalista para <b>apagar o suspender tu equipo</b> a la hora que elijas.<br>
+  Su mascota, un gatito gris, se duerme mientras espera.<br>
+  <a href="README.en.md">English version</a>
 </p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versión-0.1.0b2_beta-5E9C76">
+  <img alt="Versión" src="https://img.shields.io/badge/versión-0.1.0b3_beta-5E9C76">
   <img alt="Linux" src="https://img.shields.io/badge/Linux-Ubuntu_%7C_Debian-8B8E93">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-beta_en_pruebas-8B8E93">
+  <img alt="Idiomas" src="https://img.shields.io/badge/idiomas-español_%7C_English-8B8E93">
   <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-2E3033">
 </p>
 
-<p align="center"><img src="assets/captura.png" alt="Interfaz de OSleepy: programación, cuenta atrás y aviso del último minuto"></p>
+<p align="center"><img src="assets/captura.png" alt="Interfaz de OSleepy en español e inglés: programar apagado, programar suspensión, cuenta atrás y aviso final"></p>
 
 ---
 
@@ -25,7 +27,7 @@
 3. [Instalación](#instalación)
 4. [Uso rápido](#uso-rápido)
 5. [Documentación](#documentación)
-6. [Seguridad: solo apaga](#seguridad-solo-apaga)
+6. [Seguridad: solo apaga o suspende](#seguridad-solo-apaga-o-suspende)
 7. [Estructura del proyecto](#estructura-del-proyecto)
 8. [Desarrollo](#desarrollo)
 9. [Estado y hoja de ruta](#estado-y-hoja-de-ruta)
@@ -34,21 +36,29 @@
 
 ## Qué es OSleepy
 
-OSleepy es una aplicación de escritorio con una única función: **apagar el equipo a la hora
-que elijas**. Sirve para dejar una descarga terminando, dormirte con una película o asegurarte de
-que el ordenador no se queda encendido toda la noche.
+OSleepy es una aplicación de escritorio con una función clara: **apagar o suspender el equipo
+a la hora que elijas**. Sirve para dejar una descarga terminando, dormirte con una película o
+asegurarte de que el ordenador no se queda encendido toda la noche.
 
-Está hecha a propósito para que no pueda hacer nada más: no reinicia, no suspende, no ejecuta
-comandos, no lee ni escribe archivos y no usa la red.
+- **Apagar** cierra todo y desconecta el equipo.
+- **Suspender** lo deja en reposo con el mínimo consumo y la sesión guardada en memoria.
+  Al pulsar una tecla o el botón de encendido, vuelves a donde estabas.
+
+Está hecha a propósito para que no pueda hacer nada más: no reinicia, no ejecuta comandos, no lee
+ni escribe archivos y no usa la red.
 
 ## Características
 
 | | |
 |---|---|
+| ⏻ **Dos acciones** | **Apagar** o **Suspender** (reposo de bajo consumo) |
 | ⏱️ **Dos modos** | *Dentro de* un tiempo (`30m`, `1h30m`, `90`) o *a las* una hora concreta (`23:00`) |
+| ⚡ **Atajos rápidos** | Botones `15m`, `30m`, `1h` y `2h` |
+| 🌍 **Español e inglés** | Detecta el idioma del sistema y se cambia con un clic (ES · EN) |
 | 🐱 **Mascota** | Gatito gris de ojos verdes: despierto en reposo, dormido mientras espera |
 | ⏳ **Cuenta atrás** | Tiempo restante grande, barra de progreso y hora prevista del apagado |
-| 🔴 **Aviso final** | Durante el último minuto todo se pone en rojo |
+| 🔔 **Aviso final** | En el último minuto la ventana pasa al frente, suena un aviso y todo se pone en rojo |
+| ⏩ **Posponer** | Botón **+5 min** durante la cuenta atrás |
 | ✋ **Cancelar siempre** | Botón *Cancelar* o tecla **Esc** en cualquier momento |
 | 🛡️ **Protecciones** | Mínimo 10 segundos, máximo 24 horas, confirmación al cerrar con un apagado activo |
 | 🧪 **Simulación** | `--dry-run` muestra todo el proceso sin apagar el equipo |
@@ -61,7 +71,7 @@ comandos, no lee ni escribe archivos y no usa la red.
 ```bash
 git clone https://github.com/PepewowPython/OSleepy.git
 cd OSleepy
-bash packaging/build_deb.sh      # crea dist/osleepy_0.1.0~b2_all.deb
+bash packaging/build_deb.sh      # crea dist/osleepy_0.1.0~b3_all.deb
 bash packaging/install_deb.sh    # lo instala con apt (pide tu contraseña)
 ```
 
@@ -77,18 +87,20 @@ El ejecutable `OSleepy.exe` se genera automáticamente con GitHub Actions. Consu
 
 ## Uso rápido
 
-1. Elige **Dentro de** o **A las**.
-2. Escribe el tiempo (`45m`, `1h30m`) o la hora (`23:30`).
-3. Pulsa **Programar apagado** (o **Intro**).
-4. El gatito se duerme y empieza la cuenta atrás. Para anularlo, pulsa **Cancelar** (o **Esc**).
+1. Elige **Apagar** o **Suspender**.
+2. Elige **Dentro de** o **A las**.
+3. Escribe el tiempo (`45m`, `1h30m`) o la hora (`23:30`), o pulsa un atajo (`15m` … `2h`).
+4. Pulsa **Programar apagado** / **Programar suspensión** (o **Intro**).
+5. El gatito se duerme y empieza la cuenta atrás. Usa **+5 min** para posponer o **Cancelar** (**Esc**).
 
-> ⚠️ OSleepy debe seguir abierto para que el apagado ocurra. Guarda tu trabajo antes de la hora.
+> ⚠️ OSleepy debe seguir abierto hasta la hora programada. Guarda tu trabajo antes de apagar.
 
 Desde la terminal:
 
 ```bash
 osleepy              # abre la aplicación
-osleepy --dry-run    # modo simulación: no apaga el equipo
+osleepy --dry-run    # modo simulación: no apaga ni suspende
+osleepy --lang en    # forzar el idioma (es | en)
 osleepy --version
 ```
 
@@ -98,7 +110,8 @@ Guía completa: [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md).
 
 | Documento | Contenido |
 |---|---|
-| [Guía de uso](docs/GUIA_DE_USO.md) | Cómo programar, formatos aceptados, atajos, simulación y preguntas frecuentes |
+| [Guía de uso](docs/GUIA_DE_USO.md) | Apagar o suspender, formatos, atajos, idioma, simulación y preguntas frecuentes |
+| [English README](README.en.md) | Resumen del proyecto en inglés |
 | [Instalación](docs/INSTALACION.md) | Requisitos, paquetes, instalación con `.deb` o desde el código y desinstalación |
 | [Windows](docs/WINDOWS.md) | Descargar o construir `OSleepy.exe` y avisos de SmartScreen |
 | [Solución de problemas](docs/SOLUCION_DE_PROBLEMAS.md) | Mensajes de error y avisos frecuentes con su causa y su solución |
@@ -108,10 +121,16 @@ Guía completa: [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md).
 | [Registro de cambios](CHANGELOG.md) | Qué cambió en cada versión |
 | [Cómo contribuir](CONTRIBUTING.md) | Reglas para proponer cambios sin ampliar el alcance |
 
-## Seguridad: solo apaga
+## Seguridad: solo apaga o suspende
 
-- La única acción del sistema es `systemctl poweroff` en Linux o `shutdown /s /t 0` en Windows,
-  con argumentos fijos y **sin shell**.
+- Lista blanca cerrada con **dos acciones**:
+
+  | | Linux | Windows |
+  |---|---|---|
+  | Apagar | `systemctl poweroff` | `shutdown /s /t 0` |
+  | Suspender | `systemctl suspend` | API `SetSuspendState` (sin procesos externos) |
+
+- Argumentos fijos y **sin shell**.
 - Lo que escribes solo se usa para calcular la hora y **nunca llega a la línea de comandos**.
 - No necesita `sudo`: en Linux, polkit permite apagar a la sesión de escritorio activa.
 - Sin red, sin archivos, sin dependencias de terceros en tiempo de ejecución.
@@ -125,7 +144,8 @@ Más detalles en [docs/SEGURIDAD.md](docs/SEGURIDAD.md).
 OSleepy/
 ├── osleepy/            Código de la aplicación
 │   ├── core.py         Lógica del temporizador (sin efectos en el sistema)
-│   ├── actions.py      La única acción del sistema: apagar
+│   ├── actions.py      Las únicas acciones del sistema: apagar y suspender
+│   ├── i18n.py         Textos en español e inglés y detección del idioma
 │   ├── gui.py          Interfaz minimalista (Tkinter)
 │   └── images.py       Mascota e icono incrustados (generado)
 ├── tests/              Pruebas automáticas (unittest)
@@ -139,7 +159,7 @@ OSleepy/
 ## Desarrollo
 
 ```bash
-python3 -m unittest -v           # 28 pruebas (las de interfaz se omiten sin pantalla)
+python3 -m unittest -v           # 52 pruebas (las de interfaz se omiten sin pantalla)
 python3 -m osleepy --dry-run     # ejecutar desde el código sin apagar
 python3 tools/render_assets.py   # regenerar la mascota y el icono (requiere python3-pil)
 bash packaging/build_deb.sh      # construir el .deb
@@ -150,21 +170,23 @@ bash packaging/build_deb.sh      # construir el .deb
 | Versión | Plataforma | Estado |
 |---|---|---|
 | 0.1.0b1 | Linux | Primera beta funcional |
-| **0.1.0b2** | Linux | **Actual**: interfaz minimalista y mascota |
+| 0.1.0b2 | Linux | Interfaz minimalista y mascota |
+| **0.1.0b3** | Linux | **Actual**: suspender, español/inglés, atajos, +5 min y aviso al frente |
 | 0.2.0 | Windows | En curso: `.exe` generado, pendiente de pruebas en Windows real |
 
 Limitaciones actuales:
 
 - La aplicación debe seguir abierta hasta la hora del apagado.
-- Solo se puede programar un apagado a la vez.
-- El apagado programado no se conserva si el equipo se reinicia.
+- Solo se puede programar una acción a la vez.
+- La acción programada no se conserva si el equipo se reinicia.
+- El idioma elegido con el selector no se guarda: al abrir, se usa el del sistema (o `--lang`).
 
 Plan completo en [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Contribuir
 
 Las propuestas son bienvenidas mientras respeten la regla principal: **OSleepy solo programa
-apagados**. Lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir un *pull request*.
+apagados y suspensiones**. Lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir un *pull request*.
 
 ## Licencia
 

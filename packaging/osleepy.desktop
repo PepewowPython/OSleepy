@@ -1,11 +1,14 @@
 [Desktop Entry]
 Type=Application
 Name=OSleepy
-GenericName=Temporizador de apagado
-Comment=Programa el apagado de tu equipo
+GenericName=Shutdown and sleep timer
+GenericName[es]=Temporizador de apagado y suspensión
+Comment=Schedule your computer to shut down or sleep
+Comment[es]=Programa el apagado o la suspensión de tu equipo
 Exec=osleepy
 Icon=osleepy
 StartupWMClass=Osleepy
 Terminal=false
 Categories=Utility;
-Keywords=apagar;shutdown;temporizador;timer;
+Keywords=shutdown;sleep;suspend;timer;
+Keywords[es]=apagar;suspender;reposo;temporizador;

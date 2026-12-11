@@ -1,16 +1,27 @@
 # Registro de cambios
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
-Versiones según [PEP 440](https://peps.python.org/pep-0440/) (`0.1.0b2` = beta 2 de la 0.1.0).
-En Debian la beta se escribe `0.1.0~b2`.
+Versiones según [PEP 440](https://peps.python.org/pep-0440/) (`0.1.0b3` = beta 3 de la 0.1.0).
+En Debian la beta se escribe `0.1.0~b3`.
 
-## [Sin publicar]
+## [0.1.0b3] — 2026-12-11
 
 ### Añadido
+- Acción **Suspender** (reposo de bajo consumo) además de Apagar:
+  Linux `systemctl suspend`, Windows API `SetSuspendState` sin procesos externos.
+- Interfaz en **español e inglés**: detecta el idioma del sistema, selector **ES · EN** y opción `--lang`.
+- Atajos rápidos `15m`, `30m`, `1h` y `2h`.
+- Botón **+5 min** para posponer durante la cuenta atrás.
+- En el último minuto la ventana pasa al frente y suena un aviso.
+- Lista blanca de acciones (`ALLOWED_ACTIONS`) y errores traducibles por código.
+- `README.en.md` y pruebas nuevas (52 en total).
 - `packaging/install_deb.sh`: instala el `.deb` desde una carpeta temporal legible y evita el
   aviso de apt «couldn't be accessed by user '_apt'».
 - Documentación ampliada: guía de uso, solución de problemas, guía de Windows, guía de
   contribución y plantillas de incidencias para GitHub.
+
+### Cambiado
+- El alcance pasa de «solo apagar» a «solo apagar o suspender»; revisión de seguridad actualizada.
 
 ## [0.1.0b2] — 2026-12-11
 

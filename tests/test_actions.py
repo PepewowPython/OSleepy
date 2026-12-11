@@ -58,5 +58,53 @@ class PowerOffTests(unittest.TestCase):
             actions.power_off(runner=timing_out, which=lambda name: "/usr/bin/systemctl", platform="linux")
 
 
+class SuspendAndWhitelistTests(unittest.TestCase):
+    def _capture(self):
+        calls = []
+
+        def fake_runner(cmd, **kwargs):
+            calls.append((cmd, kwargs))
+            return subprocess.CompletedProcess(cmd, 0)
+
+        return calls, fake_runner
+
+    def test_allowed_actions_are_closed(self):
+        self.assertEqual(actions.ALLOWED_ACTIONS, ("poweroff", "suspend"))
+
+    def test_linux_suspend_command(self):
+        calls, runner = self._capture()
+        actions.perform("suspend", runner=runner, which=lambda n: "/usr/bin/" + n, platform="linux")
+        self.assertEqual(calls[0][0], ["/usr/bin/systemctl", "suspend"])
+        self.assertIs(calls[0][1]["shell"], False)
+
+    def test_windows_suspend_uses_api_not_process(self):
+        calls, runner = self._capture()
+        api = []
+        actions.perform("suspend", runner=runner, which=lambda n: "C:/x/" + n, platform="win32",
+                        windows_suspend=lambda: api.append(1))
+        self.assertEqual(api, [1])
+        self.assertEqual(calls, [])
+
+    def test_unknown_actions_rejected_and_nothing_runs(self):
+        calls, runner = self._capture()
+        for bad in ["reboot", "hibernate", "poweroff; rm -rf /", "", "POWEROFF", "suspend "]:
+            for platform in ("linux", "win32"):
+                with self.subTest(action=bad, platform=platform):
+                    with self.assertRaises(actions.ActionError) as ctx:
+                        actions.perform(bad, runner=runner, which=lambda n: "/usr/bin/" + n,
+                                        platform=platform, windows_suspend=lambda: calls.append("api"))
+                    self.assertEqual(ctx.exception.code, "unknown_action")
+        self.assertEqual(calls, [])
+
+    def test_error_codes_are_translatable(self):
+        def failing(cmd, **kwargs):
+            raise subprocess.CalledProcessError(3, cmd)
+
+        with self.assertRaises(actions.ActionError) as ctx:
+            actions.perform("suspend", runner=failing, which=lambda n: "/usr/bin/" + n, platform="linux")
+        self.assertEqual(ctx.exception.code, "command_failed")
+        self.assertEqual(ctx.exception.params, {"code": 3})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,4 @@
-"""Punto de entrada: `python3 -m osleepy [--dry-run]`."""
+"""Punto de entrada: `python3 -m osleepy [--dry-run] [--lang es|en]`."""
 
 from __future__ import annotations
 
@@ -6,28 +6,24 @@ import argparse
 import sys
 from typing import Sequence
 
-from . import __version__
+from . import __version__, i18n
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        prog="osleepy", description="Programa el apagado de tu equipo."
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="simula el apagado: muestra el aviso pero NO apaga el equipo",
-    )
+    tr = i18n.Translator()
+    parser = argparse.ArgumentParser(prog="osleepy", description=tr.t("cli.description"))
+    parser.add_argument("--dry-run", action="store_true", help=tr.t("cli.dry_run"))
+    parser.add_argument("--lang", choices=i18n.SUPPORTED, help=tr.t("cli.lang"))
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args = parser.parse_args(argv)
 
     try:
         from . import gui  # Tkinter solo se importa al abrir la interfaz.
     except ImportError:
-        print("Falta Tkinter. En Ubuntu/Debian instala: sudo apt install python3-tk", file=sys.stderr)
+        print(tr.t("cli.no_tk"), file=sys.stderr)
         return 1
 
-    gui.run(dry_run=args.dry_run)
+    gui.run(dry_run=args.dry_run, language=args.lang)
     return 0
 
 

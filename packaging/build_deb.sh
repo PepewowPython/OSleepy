@@ -17,7 +17,7 @@ find "$PKG/usr/lib/osleepy" -name '__pycache__' -type d -exec rm -rf {} +
 install -m 755 "$ROOT/packaging/osleepy.sh" "$PKG/usr/bin/osleepy"
 install -m 644 "$ROOT/packaging/osleepy.desktop" "$PKG/usr/share/applications/osleepy.desktop"
 install -m 644 "$ROOT/packaging/osleepy.png" "$PKG/usr/share/icons/hicolor/256x256/apps/osleepy.png"
-install -m 644 "$ROOT"/README.md "$ROOT"/LICENSE "$ROOT"/CHANGELOG.md "$ROOT"/docs/*.md "$PKG/usr/share/doc/osleepy/"
+install -m 644 "$ROOT"/README.md "$ROOT"/README.en.md "$ROOT"/LICENSE "$ROOT"/CHANGELOG.md "$ROOT"/docs/*.md "$PKG/usr/share/doc/osleepy/"
 sed "s/@VERSION@/$DEB_VERSION/" "$ROOT/packaging/debian/control" > "$PKG/DEBIAN/control"
 
 install -d "$ROOT/dist"

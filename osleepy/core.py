@@ -24,21 +24,28 @@ _CLOCK_RE = re.compile(r"^\s*(\d{1,2}):(\d{2})\s*$")
 
 
 class ScheduleError(ValueError):
-    """La entrada del usuario no es válida o está fuera de los límites."""
+    """La entrada no es válida o está fuera de los límites.
+
+    `code` es una clave de traducción (ver osleepy/i18n.py: error.<code>).
+    """
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
 
 
 def _check_delay(delay: timedelta) -> None:
     if delay < MIN_DELAY:
-        raise ScheduleError("El apagado debe programarse con al menos 10 segundos de antelación.")
+        raise ScheduleError("too_soon")
     if delay > MAX_DELAY:
-        raise ScheduleError("No se puede programar un apagado a más de 24 horas.")
+        raise ScheduleError("too_far")
 
 
 def parse_duration(text: str) -> timedelta:
     """Convierte un texto como '90', '45m', '1h' o '1h30m' en un intervalo."""
     match = _DURATION_RE.match(text or "")
     if not match or (match.group(1) is None and match.group(2) is None):
-        raise ScheduleError("Duración no válida. Ejemplos: 90, 45m, 1h, 1h30m.")
+        raise ScheduleError("bad_duration")
     delay = timedelta(hours=int(match.group(1) or 0), minutes=int(match.group(2) or 0))
     _check_delay(delay)
     return delay
@@ -51,10 +58,10 @@ def parse_clock(text: str, now: datetime) -> datetime:
     """
     match = _CLOCK_RE.match(text or "")
     if not match:
-        raise ScheduleError("Hora no válida. Usa el formato HH:MM, por ejemplo 23:30.")
+        raise ScheduleError("bad_clock")
     hour, minute = int(match.group(1)), int(match.group(2))
     if hour > 23 or minute > 59:
-        raise ScheduleError("Hora fuera de rango.")
+        raise ScheduleError("clock_range")
     target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
     if target <= now:
         target += timedelta(days=1)
@@ -70,7 +77,7 @@ def format_remaining(delta: timedelta) -> str:
 
 
 class ShutdownTimer:
-    """Estado de un único apagado programado (como mucho uno a la vez)."""
+    """Estado de una única acción programada (como mucho una a la vez)."""
 
     def __init__(self) -> None:
         self._target: datetime | None = None
@@ -87,6 +94,15 @@ class ShutdownTimer:
         """Programa el apagado en `target`. Sustituye cualquier programación previa."""
         _check_delay(target - now)
         self._target = target
+
+    def postpone(self, delta: timedelta, now: datetime) -> None:
+        """Retrasa la acción programada `delta` (p. ej. el botón «+5 min»)."""
+        if self._target is None:
+            raise ScheduleError("not_active")
+        new_target = max(self._target, now) + delta
+        if new_target - now > MAX_DELAY:
+            raise ScheduleError("too_far")
+        self._target = new_target
 
     def cancel(self) -> None:
         self._target = None

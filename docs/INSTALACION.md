@@ -33,7 +33,7 @@ sudo apt install dpkg-dev git
 ## 3. Opción A — Paquete .deb (recomendada)
 
 ```bash
-bash packaging/build_deb.sh      # genera dist/osleepy_0.1.0~b2_all.deb
+bash packaging/build_deb.sh      # genera dist/osleepy_0.1.0~b3_all.deb
 bash packaging/install_deb.sh    # instala la app y sus dependencias (pide tu contraseña)
 osleepy                          # o búscala en el menú de aplicaciones
 ```
@@ -69,6 +69,6 @@ el mensaje correspondiente. **No** se debe ejecutar OSleepy con `sudo`.
 ## 6. Comprobar que todo funciona
 
 ```bash
-python3 -m unittest                       # 28 pruebas automáticas (las de interfaz necesitan pantalla)
+python3 -m unittest                       # 52 pruebas automáticas (las de interfaz necesitan pantalla)
 python3 -m osleepy --dry-run             # prueba manual sin apagar
 ```

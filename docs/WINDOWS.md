@@ -39,10 +39,18 @@ El ejecutable no está firmado digitalmente, así que Windows puede mostrar «Wi
 PC». Pulsa **Más información → Ejecutar de todas formas** solo si lo obtuviste de este repositorio
 o lo construiste tú.
 
-## Cómo apaga en Windows
+## Cómo apaga y suspende en Windows
 
-OSleepy ejecuta `shutdown.exe /s /t 0`, con argumentos fijos y sin shell. Es el mismo apagado que
-el del menú Inicio. No necesita permisos de administrador para el usuario que ha iniciado sesión.
+- **Apagar:** ejecuta `shutdown.exe /s /t 0`, con argumentos fijos y sin shell. Es el mismo
+  apagado que el del menú Inicio.
+- **Suspender:** llama directamente a la función `SetSuspendState` de Windows (`powrprof.dll`),
+  sin lanzar ningún programa.
+
+Ninguna de las dos necesita permisos de administrador para el usuario que ha iniciado sesión.
+
+> ⚠️ **Hibernación:** si la hibernación está activada, Windows puede **hibernar** en lugar de
+> suspender. Para que suspenda, desactívala en un `cmd` como administrador con
+> `powercfg /hibernate off` (es una decisión tuya; OSleepy no la cambia).
 
 ## Probar sin apagar
 
@@ -56,6 +64,8 @@ OSleepy.exe --dry-run
 
 | | Linux | Windows |
 |---|---|---|
-| Comando de apagado | `systemctl poweroff` | `shutdown /s /t 0` |
+| Apagar | `systemctl poweroff` | `shutdown /s /t 0` |
+| Suspender | `systemctl suspend` | API `SetSuspendState` |
+| Idioma | Variables `LANGUAGE` / `LANG` | Configuración regional de Windows |
 | Instalación | Paquete `.deb` | Ejecutable portable |
 | Estado | Beta probada | Beta **sin probar en equipo real** |
