@@ -1,6 +1,10 @@
 # Hoja de ruta
 
-## 0.1.0b4 — Linux y Android (actual)
+## 0.1.0b5 — Logo (actual)
+
+- Logo del gatito para Linux, Windows, la ventana de la app y Android.
+
+## 0.1.0b4 — Linux y Android
 
 - App **Android** (APK): temporizador de sueño que pausa el audio y apaga la pantalla.
 - **Búsqueda de actualizaciones** en escritorio y Android a partir de GitHub Releases.

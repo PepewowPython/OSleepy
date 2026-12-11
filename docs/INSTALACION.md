@@ -33,7 +33,7 @@ sudo apt install dpkg-dev git
 ## 3. Opción A — Paquete .deb (recomendada)
 
 ```bash
-bash packaging/build_deb.sh      # genera dist/osleepy_0.1.0~b4_all.deb
+bash packaging/build_deb.sh      # genera dist/osleepy_0.1.0~b5_all.deb
 bash packaging/install_deb.sh    # instala la app y sus dependencias (pide tu contraseña)
 osleepy                          # o búscala en el menú de aplicaciones
 ```

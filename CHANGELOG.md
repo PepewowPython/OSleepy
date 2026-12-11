@@ -4,7 +4,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Versiones según [PEP 440](https://peps.python.org/pep-0440/) (`0.1.0b4` = beta 4 de la 0.1.0).
 En Debian la beta se escribe `0.1.0~b4`.
 
-## [Sin publicar]
+## [0.1.0b5] — 2026-12-11
 
 ### Añadido
 - **Logo** de OSleepy: busto del gatito sobre fondo verde claro, para todos los sistemas:

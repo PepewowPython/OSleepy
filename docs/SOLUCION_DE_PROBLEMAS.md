@@ -28,7 +28,7 @@ La contraseña se escribió mal. Vuelve a escribirla; mientras la escribes no se
 
 ### `E: Unsupported file ./dist/... given on commandline`
 
-Falta `./` o la ruta es incorrecta. Usa `sudo apt install ./dist/osleepy_0.1.0~b4_all.deb` o el
+Falta `./` o la ruta es incorrecta. Usa `sudo apt install ./dist/osleepy_0.1.0~b5_all.deb` o el
 script `packaging/install_deb.sh`.
 
 ### OSleepy no aparece en el menú de aplicaciones

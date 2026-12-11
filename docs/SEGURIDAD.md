@@ -1,4 +1,4 @@
-# Revisión de seguridad — OSleepy 0.1.0b4
+# Revisión de seguridad — OSleepy 0.1.0b5
 
 Objetivo de la revisión: confirmar que OSleepy **solo** puede programar y ejecutar un
 **apagado** o una **suspensión**, y que no puede hacer nada más en el sistema.

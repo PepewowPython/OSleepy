@@ -11,7 +11,7 @@
 
 <p align="center"><img src="assets/captura.png" alt="OSleepy in Spanish and English: schedule shutdown, schedule sleep, countdown and final warning"></p>
 
-> **Status: beta 0.1.0b4.** Linux (Ubuntu/Debian) is the main platform. The Windows build is
+> **Status: beta 0.1.0b5.** Linux (Ubuntu/Debian) is the main platform. The Windows build is
 > generated automatically but has not been tested on a real Windows machine yet.
 > The full documentation is in Spanish ([docs/](docs/)); this page is an English summary.
 
@@ -39,7 +39,7 @@ Published versions are on the **[Releases](https://github.com/PepewowPython/OSle
 ```bash
 git clone https://github.com/PepewowPython/OSleepy.git
 cd OSleepy
-bash packaging/build_deb.sh      # builds dist/osleepy_0.1.0~b4_all.deb
+bash packaging/build_deb.sh      # builds dist/osleepy_0.1.0~b5_all.deb
 bash packaging/install_deb.sh    # installs it with apt (asks for your password)
 ```
 

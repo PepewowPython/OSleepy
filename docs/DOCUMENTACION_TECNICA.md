@@ -1,6 +1,6 @@
 # Documentación técnica de OSleepy
 
-Versión: 0.1.0b4 (beta, Linux y Android) · Licencia: MIT
+Versión: 0.1.0b5 (beta, Linux y Android) · Licencia: MIT
 
 ## 1. Objetivo
 
@@ -205,8 +205,8 @@ osleepy [--dry-run] [--lang es|en] [--no-update-check] [--version] [-h]
 
 `packaging/build_deb.sh`:
 
-1. Lee la versión de `osleepy/__init__.py` (p. ej. `0.1.0b4`) y la convierte a
-   versión Debian (`0.1.0~b4`, para que la beta sea anterior a la 0.1.0 final).
+1. Lee la versión de `osleepy/__init__.py` (p. ej. `0.1.0b5`) y la convierte a
+   versión Debian (`0.1.0~b5`, para que la beta sea anterior a la 0.1.0 final).
 2. Copia el paquete Python a `/usr/lib/osleepy/osleepy/`.
 3. Instala el lanzador en `/usr/bin/osleepy`, el `.desktop`, el icono en
    `/usr/share/icons/hicolor/256x256/apps/` y la documentación en

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versión-0.1.0b4_beta-5E9C76">
+  <img alt="Versión" src="https://img.shields.io/badge/versión-0.1.0b5_beta-5E9C76">
   <img alt="Linux" src="https://img.shields.io/badge/Linux-Ubuntu_%7C_Debian-8B8E93">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-beta_en_pruebas-8B8E93">
   <img alt="Android" src="https://img.shields.io/badge/Android-8.0+_APK-8B8E93">
@@ -84,7 +84,7 @@ con el `.deb` para Linux, el `.exe` para Windows y el `.apk` para Android.
 ```bash
 git clone https://github.com/PepewowPython/OSleepy.git
 cd OSleepy
-bash packaging/build_deb.sh      # crea dist/osleepy_0.1.0~b4_all.deb
+bash packaging/build_deb.sh      # crea dist/osleepy_0.1.0~b5_all.deb
 bash packaging/install_deb.sh    # lo instala con apt (pide tu contraseña)
 ```
 
@@ -202,7 +202,8 @@ Para publicar una versión, sigue [docs/PUBLICAR_VERSION.md](docs/PUBLICAR_VERSI
 | 0.1.0b1 | Linux | Primera beta funcional |
 | 0.1.0b2 | Linux | Interfaz minimalista y mascota |
 | 0.1.0b3 | Linux | Suspender, español/inglés, atajos, +5 min y aviso al frente |
-| **0.1.0b4** | Linux · Android | **Actual**: app Android (APK) y búsqueda de actualizaciones |
+| 0.1.0b4 | Linux · Android | App Android (APK) y búsqueda de actualizaciones |
+| **0.1.0b5** | Linux · Windows · Android | **Actual**: logo del gatito en todos los sistemas |
 | 0.2.0 | Windows | En curso: `.exe` generado, pendiente de pruebas en Windows real |
 
 Limitaciones actuales:
