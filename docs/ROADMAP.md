@@ -1,0 +1,29 @@
+# Hoja de ruta
+
+## 0.1.0b1 — Beta Linux (actual)
+
+- Apagado en X minutos o a una hora HH:MM, con cancelación y cuenta atrás.
+- Modo `--dry-run` para pruebas.
+- Paquete `.deb` para Ubuntu/Debian.
+
+## 0.2.0 — Beta Windows
+
+Objetivo: misma funcionalidad y mismos límites de alcance en Windows 10/11.
+
+| Tarea | Detalle |
+|---|---|
+| Acción de apagado | `shutdown.exe /s /t 0` con lista de argumentos fija y sin shell (mismo criterio que `actions.py`) |
+| Cancelación | `shutdown.exe /a` solo mientras el apagado esté pendiente |
+| Interfaz | Mismo código `core.py`; adaptar `gui.py` si hace falta (estilo nativo) |
+| Empaquetado | Ejecutable con PyInstaller + instalador (Inno Setup o MSI) |
+| Permisos | Comprobar si `shutdown /s` requiere privilegios en Windows 11 y documentarlo |
+| Seguridad | Repetir `docs/SEGURIDAD.md` para la rama Windows y ampliar `test_security.py` |
+| Pruebas | Máquina virtual Windows 10 y 11 |
+
+## Mejoras posteriores (sin fecha)
+
+- Persistencia: programar con un temporizador de usuario de systemd (`systemd-run --user --on-calendar`)
+  para que el apagado no dependa de tener la aplicación abierta.
+- Icono en la bandeja del sistema con la cuenta atrás.
+- Firma digital de los paquetes y publicación de sumas SHA-256.
+- Traducción a otros idiomas.

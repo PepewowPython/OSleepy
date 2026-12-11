@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=OSleepy
+GenericName=Temporizador de apagado
+Comment=Programa el apagado de tu equipo
+Exec=osleepy
+Icon=system-shutdown
+Terminal=false
+Categories=Utility;
+Keywords=apagar;shutdown;temporizador;timer;
